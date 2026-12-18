@@ -1,0 +1,1370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LANTERN COURT — Duels of the Velvet Table</title>
+<style>
+  :root{ --ink:#f6ecd7; --dim:#cbb8e8; }
+  *{box-sizing:border-box; margin:0; padding:0; user-select:none;}
+  html,body{height:100%;}
+  body{
+    font-family:Georgia,'Times New Roman',serif; color:#f6ecd7; overflow:hidden;
+    background:
+      radial-gradient(1100px 520px at 50% -8%, #5a2d63 0%, transparent 60%),
+      radial-gradient(900px 600px at 12% 110%, #173f4a 0%, transparent 55%),
+      radial-gradient(900px 600px at 88% 110%, #4a1f2e 0%, transparent 55%),
+      linear-gradient(180deg,#1b1030 0%,#241238 46%,#150c26 100%);
+  }
+  #app{width:1280px; height:720px; margin:0 auto; position:relative; padding:10px 22px;}
+  @media (max-width:1300px){ #app{transform-origin:top center;} }
+  .topbar{display:flex; align-items:center; gap:14px; height:40px;}
+  .brand{font-size:21px; letter-spacing:3px; font-weight:bold; color:#ffd98a; text-shadow:0 2px 10px #000;}
+  .brand small{display:block; font-size:10px; letter-spacing:4px; color:#cdb8e8; font-weight:normal;}
+  .pill{background:rgba(20,10,38,.78); border:1px solid #8a6bb8; border-radius:999px;
+    padding:5px 14px; font-size:16px; font-weight:bold; box-shadow:inset 0 1px 0 #ffffff33, 0 3px 8px #0008;}
+  .pill b{color:#ffd98a; font-size:19px;}
+  .spacer{flex:1;}
+  button{font-family:inherit; cursor:pointer; border-radius:12px; border:1px solid #c9a44e;
+    background:linear-gradient(180deg,#7a4d16,#5a360d); color:#ffe9b8; font-weight:bold;
+    padding:9px 20px; font-size:16px; box-shadow:0 4px 0 #2c1a05,0 6px 14px #000a; transition:transform .08s, filter .12s;}
+  button:hover{filter:brightness(1.18); transform:translateY(-1px);}
+  button:active{transform:translateY(2px); box-shadow:0 1px 0 #2c1a05;}
+  button:disabled{opacity:.42; cursor:default; transform:none;}
+  button.ghost{background:rgba(28,16,52,.85); border-color:#8a6bb8; color:#e6d9ff; box-shadow:0 3px 0 #120826;}
+  button.big{font-size:21px; padding:13px 34px; border-radius:14px;}
+  .panel{background:linear-gradient(180deg,rgba(43,24,74,.94),rgba(26,14,48,.96));
+    border:1px solid #8a6bb8; border-radius:18px; box-shadow:0 18px 44px #000c, inset 0 1px 0 #ffffff2a;}
+  h1.title{font-size:74px; letter-spacing:6px; text-align:center; line-height:1.02;
+    background:linear-gradient(180deg,#fff3cf,#ffd98a 45%,#c98a2d 80%,#ffe9b8);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    filter:drop-shadow(0 4px 14px #000c);}
+  .subtitle{text-align:center; font-size:19px; letter-spacing:5px; color:#d9c6f5; margin-top:4px;}
+  .chips{display:flex; gap:10px; justify-content:center; flex-wrap:wrap;}
+  .chip{background:rgba(20,10,38,.8); border:1px solid #6d4fa3; color:#ecdefc; border-radius:999px;
+    padding:6px 15px; font-size:14.5px;}
+  .chip b{color:#ffd98a;}
+  /* ---------- cards ---------- */
+  .card{width:132px; height:184px; border-radius:13px; position:relative; flex:none;
+    background:linear-gradient(165deg,#fdf6e0,#f3e3bc 70%,#e8d09c); color:#2a1a3e;
+    border:2px solid #8a6a2a; box-shadow:0 10px 20px #000b, inset 0 0 0 3px #fff8e6;
+    padding:7px 8px; transition:transform .14s, box-shadow .14s;}
+  .card .cost{position:absolute; top:-11px; left:-11px; width:38px; height:38px; border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#bfe9ff,#2d7fc9 60%,#155a96); color:#fff;
+    font-size:22px; font-weight:bold; display:flex; align-items:center; justify-content:center;
+    border:2px solid #dff3ff; box-shadow:0 4px 9px #000a; z-index:3;}
+  .card .suit{position:absolute; top:6px; right:8px; font-size:19px; z-index:2;}
+  .card .nm{font-size:15.5px; font-weight:bold; line-height:1.08; min-height:30px; padding:0 16px 0 24px;}
+  .card .art{height:50px; border-radius:8px; margin:3px 0 5px; display:flex; align-items:center; justify-content:center;
+    border:1px solid #0003; overflow:hidden;}
+  .card .kw{font-size:11px; font-weight:bold; letter-spacing:.6px; text-transform:uppercase;}
+  .card .tx{font-size:11.8px; padding-bottom:34px; line-height:1.22; color:#43305e;}
+  .card .stats{position:absolute; bottom:6px; left:8px; right:8px; display:flex; justify-content:space-between;}
+  .card .atk,.card .hp{width:36px; height:36px; border-radius:50%; color:#fff; font-size:21px; font-weight:bold;
+    display:flex; align-items:center; justify-content:center; border:2px solid #fff3; box-shadow:0 3px 7px #0009;}
+  .card .atk{background:radial-gradient(circle at 35% 30%,#ffb27a,#d95f1e 65%,#9c3d0c);}
+  .card .hp{background:radial-gradient(circle at 35% 30%,#a8ecb0,#2f9e4f 65%,#176b31);}
+  .card.kind-spell .stats{display:none;}
+  .card.rare{border-color:#b07fe8; box-shadow:0 10px 22px #000b,0 0 16px #9b5de866, inset 0 0 0 3px #f3e8ff;}
+  .card.epic{border-color:#ffb84d; box-shadow:0 10px 22px #000b,0 0 20px #ffb84d77, inset 0 0 0 3px #fff2d9;}
+  .card.playable{cursor:pointer;}
+  .card.playable:hover{transform:translateY(-16px) scale(1.05); z-index:9;}
+  .card.selected{transform:translateY(-20px) scale(1.07); z-index:10;
+    box-shadow:0 18px 30px #000c,0 0 0 3px #ffd98a,0 0 26px #ffd98a99;}
+  .card.unaffordable{filter:grayscale(.55) brightness(.72);}
+  .card.back{background:
+      repeating-linear-gradient(45deg,#3a2160 0 9px,#2c1850 9px 18px);
+    border-color:#c9a44e; display:flex; align-items:center; justify-content:center;}
+  .card.back .lantern{font-size:52px; filter:drop-shadow(0 0 12px #ffb84d);}
+  .hand{display:flex; gap:10px; justify-content:center; align-items:flex-end; min-height:190px;}
+  .hand .card{margin-left:-14px; width:124px; height:170px;} .hand .card:first-child{margin-left:0;}
+  .opp-hand{display:flex; gap:8px; justify-content:center;}
+  .opp-hand .card{width:54px; height:76px; margin-left:-26px; border-radius:9px;}
+  .opp-hand .card:first-child{margin-left:0;}
+  .opp-hand .card.back .lantern{font-size:30px;}
+  /* ---------- duel table ---------- */
+  .table{background:
+      radial-gradient(760px 340px at 50% 46%, #2e6b57 0%, #1f4d3f 55%, #14352c 100%);
+    border:3px solid #7a5320; border-radius:26px; box-shadow:inset 0 0 60px #000a, 0 16px 36px #000b;
+    padding:8px 18px 6px; position:relative;}
+  .lanes{display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px;}
+  .lane{border:2px dashed #ffffff38; border-radius:16px; min-height:86px; position:relative;
+    display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,.14);}
+  .lane .lane-tag{position:absolute; top:5px; left:10px; font-size:11.5px; letter-spacing:2px; color:#ffe9b8cc;}
+  .lane.targetable{border-color:#ffd98a; background:rgba(255,217,138,.16); cursor:pointer;
+    animation:pulse 1s infinite alternate;}
+  @keyframes pulse{from{box-shadow:0 0 0 #ffd98a00;} to{box-shadow:0 0 22px #ffd98a88;}}
+  .creature{width:206px; border-radius:14px; padding:7px 10px 8px; position:relative; color:#2a1a3e;
+    background:linear-gradient(165deg,#fdf6e0,#efdcb2); border:2px solid #8a6a2a;
+    box-shadow:0 8px 16px #000a; display:flex; gap:9px; align-items:center;}
+  .creature.enemy{background:linear-gradient(165deg,#f6ddda,#e5b8b2); border-color:#8a3a34;}
+  .creature .face{flex:none;}
+  .creature .cnm{font-size:16.5px; font-weight:bold; line-height:1.1;}
+  .creature .ckw{font-size:11.5px; font-weight:bold; letter-spacing:.5px; text-transform:uppercase; color:#6b4a12;}
+  .creature .cstats{display:flex; gap:7px; margin-top:3px;}
+  .creature .cstats span{border-radius:999px; color:#fff; font-weight:bold; font-size:17px; padding:1px 12px;}
+  .creature .catk{background:#d95f1e;} .creature .chp{background:#2f9e4f;} .creature .chp.hurt{background:#c92a2a;}
+  .creature .badge{position:absolute; top:-10px; right:-6px; background:#5b2ea6; color:#fff; font-size:12.5px;
+    font-weight:bold; border-radius:999px; padding:2px 10px; border:1.5px solid #e6d9ff; box-shadow:0 3px 7px #0009;}
+  .creature.frozen{filter:saturate(.35) brightness(1.12);}
+  .empty-slot{color:#ffffff55; font-size:14px; letter-spacing:1px; text-align:center; line-height:1.5;}
+  .hero{display:flex; align-items:center; gap:12px;}
+  .hero .portrait{width:56px; height:56px; border-radius:50%; border:3px solid #c9a44e; flex:none;
+    display:flex; align-items:center; justify-content:center; box-shadow:0 8px 18px #000b; overflow:hidden;}
+  .hero .hname{font-size:20px; font-weight:bold; color:#fff3cf; text-shadow:0 2px 6px #000;}
+  .hero .hline{font-size:13.5px; color:#d9c6f5; font-style:italic;}
+  .hpbar{width:250px; height:24px; background:#1a0d30cc; border:1.5px solid #c9a44e; border-radius:999px;
+    overflow:hidden; position:relative; margin-top:3px;}
+  .hpbar .fill{height:100%; background:linear-gradient(90deg,#2f9e4f,#7be495); transition:width .45s;}
+  .hpbar.enemy .fill{background:linear-gradient(90deg,#c92a2a,#ff8787);}
+  .hpbar .hptxt{position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    font-weight:bold; font-size:16px; color:#fff; text-shadow:0 1px 4px #000;}
+  .intent{background:linear-gradient(90deg,#5a1530,#7a1f42,#5a1530); border:1.5px solid #ff8fab;
+    border-radius:12px; padding:6px 16px; font-size:16.5px; text-align:center; color:#ffe3ec;
+    box-shadow:0 6px 16px #000a;}
+  .intent b{color:#ffd98a;}
+  .mana{display:flex; gap:4px; align-items:center;}
+  .gem{width:24px; height:24px; border-radius:50%; border:2px solid #dff3ff;
+    background:radial-gradient(circle at 35% 30%,#bfe9ff,#2d7fc9 65%,#155a96); box-shadow:0 0 9px #4dabf7aa;}
+  .gem.spent{background:#241638; border-color:#5a4a7a; box-shadow:none;}
+  .log{font-size:13px; color:#e6d9ff; line-height:1.4; height:54px; overflow:hidden;}
+  .log div:first-child{color:#fff3cf; font-weight:bold;}
+  .float{position:absolute; font-size:30px; font-weight:bold; pointer-events:none; z-index:40;
+    text-shadow:0 2px 6px #000; animation:floatUp 1.15s ease-out forwards;}
+  @keyframes floatUp{from{opacity:1; transform:translateY(0) scale(1);} to{opacity:0; transform:translateY(-56px) scale(1.25);}}
+  .shake{animation:shake .35s;}
+  @keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-6px);}75%{transform:translateX(6px);}}
+  /* ---------- map / shop / draft ---------- */
+  .nodes{display:flex; gap:16px; justify-content:center;}
+  .node{width:196px; padding:18px 14px 14px; text-align:center; cursor:pointer; border-radius:18px;
+    background:linear-gradient(180deg,rgba(58,34,96,.96),rgba(32,18,60,.97)); border:2px solid #8a6bb8;
+    box-shadow:0 14px 28px #000b; transition:transform .13s, border-color .13s;}
+  .node:hover{transform:translateY(-6px); border-color:#ffd98a;}
+  .node .icon{font-size:52px; line-height:1.1; filter:drop-shadow(0 4px 8px #000);}
+  .node .nname{font-size:20px; font-weight:bold; color:#fff3cf; margin:6px 0 3px;}
+  .node .ndesc{font-size:14px; color:#d9c6f5; line-height:1.4; min-height:58px;}
+  .node .nreward{font-size:14px; color:#ffd98a; font-weight:bold;}
+  .ladder{display:flex; gap:7px; justify-content:center; align-items:center;}
+  .rung{width:44px; height:44px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    font-size:20px; background:#241638; border:2px solid #5a4a7a; color:#9d8bc4;}
+  .rung.done{background:#2f9e4f; border-color:#a8ecb0; color:#fff;}
+  .rung.now{border-color:#ffd98a; color:#ffd98a; box-shadow:0 0 16px #ffd98a88; background:#3a2160;}
+  .rung.boss{width:54px; height:54px; font-size:26px;}
+  .draftrow{display:flex; gap:26px; justify-content:center;}
+  .draftpick{text-align:center;}
+  .draftpick .card{width:172px; height:240px; cursor:pointer;}
+  .draftpick .card:hover{transform:translateY(-10px) scale(1.04);}
+  .draftpick .card .nm{font-size:19px; min-height:42px;}
+  .draftpick .card .art{height:88px;}
+  .draftpick .card .tx{font-size:14.5px;}
+  .draftpick .card .cost{width:44px;height:44px;font-size:26px;}
+  .price{margin-top:10px; font-size:18px; font-weight:bold; color:#ffd98a;}
+  .relicrow{display:flex; gap:12px; justify-content:center; flex-wrap:wrap;}
+  .relic{width:216px; padding:12px 14px; border-radius:14px; text-align:left;
+    background:linear-gradient(180deg,rgba(58,34,96,.96),rgba(32,18,60,.97)); border:1.5px solid #c9a44e;}
+  .relic .ricon{font-size:30px;}
+  .relic .rname{font-size:17px; font-weight:bold; color:#fff3cf;}
+  .relic .rdesc{font-size:13.5px; color:#d9c6f5; line-height:1.35;}
+  .relic.pick{cursor:pointer;} .relic.pick:hover{border-color:#ffd98a; transform:translateY(-4px);}
+  .statgrid{display:grid; grid-template-columns:repeat(4,1fr); gap:14px;}
+  .statbox{background:rgba(20,10,38,.82); border:1px solid #8a6bb8; border-radius:14px; padding:13px; text-align:center;}
+  .statbox .v{font-size:34px; font-weight:bold; color:#ffd98a;}
+  .statbox .k{font-size:13px; letter-spacing:1.5px; color:#cdb8e8; text-transform:uppercase;}
+  .decklist{display:flex; flex-wrap:wrap; gap:7px; justify-content:center;}
+  .deckchip{background:rgba(20,10,38,.85); border:1px solid #6d4fa3; border-radius:999px; padding:4px 13px; font-size:14px;}
+  .overlay{position:absolute; inset:0; background:rgba(10,4,24,.72); display:flex; align-items:center;
+    justify-content:center; z-index:50; border-radius:8px;}
+  .modal{width:880px; max-height:660px; overflow:auto; padding:26px 32px;}
+  .modal h2{color:#ffd98a; font-size:30px; margin-bottom:12px; letter-spacing:1px;}
+  .modal p,.modal li{font-size:16.5px; line-height:1.55; color:#efe6ff;}
+  .modal ul{margin:8px 0 8px 22px;}
+  .kbd{background:#241638; border:1px solid #8a6bb8; border-bottom-width:3px; border-radius:6px;
+    padding:0 8px; font-family:monospace; font-size:14px; color:#ffe9b8;}
+  .banner{text-align:center; font-size:26px; font-weight:bold; color:#fff3cf; letter-spacing:1px;
+    text-shadow:0 3px 10px #000;}
+  .small{font-size:13.5px; color:#cdb8e8;}
+  .center{text-align:center;}
+  select,input[type=text]{font-family:inherit; font-size:16px; padding:8px 12px; border-radius:10px;
+    background:#1c1036; color:#ffe9b8; border:1.5px solid #8a6bb8;}
+  .toast{position:absolute; left:50%; top:64px; transform:translateX(-50%); z-index:60;
+    background:linear-gradient(180deg,#7a4d16,#5a360d); border:1.5px solid #ffd98a; color:#fff3cf;
+    border-radius:12px; padding:10px 24px; font-size:18px; font-weight:bold; box-shadow:0 12px 28px #000c;}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+'use strict';
+/* ================================================================
+   LANTERN COURT — Duels of the Velvet Table
+   An original lane-duel card game. Climb 9 lantern-lit tables,
+   draft a deck of Ember / Tide / Thorn / Star cards, read the
+   rival's telegraphed intent, and dethrone the Lantern King.
+   Cards are data; one op interpreter resolves every effect.
+   ================================================================ */
+const $app = document.getElementById('app');
+const qs = new URLSearchParams(location.search);
+function mulberry(seed){ let a = seed >>> 0; return function(){ a |= 0; a = a + 0x6D2B79F5 | 0;
+  let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+  return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+let rng = mulberry(1);
+const ri = n => Math.floor(rng() * n);
+const pick = arr => arr[ri(arr.length)];
+function shuffle(a){ for (let i = a.length - 1; i > 0; i--){ const j = ri(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------------- suits & resonance ---------------- */
+const SUITS = {
+  ember:{name:'Ember', icon:'◆', color:'#e8590c', soft:'#ffe3cf', res:'deal 1 damage to a random rival creature (or the rival)'},
+  tide: {name:'Tide',  icon:'●', color:'#1971c2', soft:'#d3ebff', res:'heal your hero 2'},
+  thorn:{name:'Thorn', icon:'▲', color:'#2b8a3e', soft:'#d8f3dc', res:'gain 2 Shield'},
+  star: {name:'Star',  icon:'★', color:'#7048e8', soft:'#e7deff', res:'draw a card, then discard a random card'},
+};
+/* ---------------- card pool: 40 original cards ----------------
+   type: creature (atk/hp, keywords) | spell (ops for the interpreter)
+   ops: [kind, amount] — dmgLane, dmgAll, dmgHero, healHero, shield,
+   draw, poisonLane, buffLane, freezeLane, mana, summon, healLane     */
+const CARDS = [
+ // Ember creatures
+ {id:'cinder-imp',   name:'Cinder Imp',      suit:'ember', cost:1, type:'creature', atk:2, hp:1, kw:['swift'],        rar:'common',   tx:'Swift — strikes the moment it lands.'},
+ {id:'ash-hound',    name:'Ash Hound',       suit:'ember', cost:2, type:'creature', atk:3, hp:2, kw:[],               rar:'common',   tx:'A loyal spark with teeth.'},
+ {id:'kiln-brute',   name:'Kiln Brute',      suit:'ember', cost:3, type:'creature', atk:4, hp:3, kw:['splash'],       rar:'common',   tx:'Splash — its blows singe neighbouring lanes for 1.'},
+ {id:'ember-duelist',name:'Ember Duelist',   suit:'ember', cost:3, type:'creature', atk:3, hp:4, kw:['aegis'],        rar:'uncommon', tx:'Aegis — the first blow against it is shrugged off.'},
+ {id:'magma-tortoise',name:'Magma Tortoise', suit:'ember', cost:4, type:'creature', atk:3, hp:7, kw:['bulwark'],      rar:'uncommon', tx:'Bulwark — takes 1 less damage from every hit.'},
+ {id:'phoenix-page', name:'Phoenix Page',    suit:'ember', cost:5, type:'creature', atk:5, hp:4, kw:['swift','splash'],rar:'rare',    tx:'Swift. Splash. It bows, then burns.'},
+ {id:'lantern-wyrm', name:'Lantern Wyrm',    suit:'ember', cost:6, type:'creature', atk:7, hp:6, kw:['splash'],       rar:'epic',     tx:'Splash. The court dims when it wakes.'},
+ // Tide creatures
+ {id:'tide-sprite',  name:'Tide Sprite',     suit:'tide', cost:1, type:'creature', atk:1, hp:2, kw:['mend'],          rar:'common',   tx:'Mend — heal your hero 2 when played.'},
+ {id:'reef-knight',  name:'Reef Knight',     suit:'tide', cost:2, type:'creature', atk:2, hp:4, kw:['aegis'],         rar:'common',   tx:'Aegis — the first blow against it is shrugged off.'},
+ {id:'mist-serpent', name:'Mist Serpent',    suit:'tide', cost:3, type:'creature', atk:3, hp:3, kw:['venom'],         rar:'common',   tx:'Venom — its bite poisons for 2 a turn.'},
+ {id:'harbor-golem', name:'Harbor Golem',    suit:'tide', cost:4, type:'creature', atk:3, hp:8, kw:['bulwark'],       rar:'uncommon', tx:'Bulwark — takes 1 less damage from every hit.'},
+ {id:'wave-dancer',  name:'Wave Dancer',     suit:'tide', cost:4, type:'creature', atk:4, hp:4, kw:['swift','siphon'],rar:'uncommon', tx:'Swift. Siphon — heals you for the damage it deals.'},
+ {id:'deep-leviathan',name:'Deep Leviathan', suit:'tide', cost:7, type:'creature', atk:8, hp:9, kw:['bulwark','splash'],rar:'epic',   tx:'Bulwark. Splash. The table floods.'},
+ // Thorn creatures
+ {id:'briar-cat',    name:'Briar Cat',       suit:'thorn', cost:1, type:'creature', atk:2, hp:2, kw:[],               rar:'common',   tx:'Nine lives, all of them thorny.'},
+ {id:'moss-archer',  name:'Moss Archer',     suit:'thorn', cost:2, type:'creature', atk:3, hp:2, kw:['venom'],        rar:'common',   tx:'Venom — its arrows poison for 2 a turn.'},
+ {id:'grove-warden', name:'Grove Warden',    suit:'thorn', cost:3, type:'creature', atk:2, hp:6, kw:['rally'],        rar:'uncommon', tx:'Rally — your other creatures gain +1 attack.'},
+ {id:'thornback-boar',name:'Thornback Boar', suit:'thorn', cost:3, type:'creature', atk:4, hp:4, kw:[],               rar:'common',   tx:'It charges first and apologises never.'},
+ {id:'elder-treant', name:'Elder Treant',    suit:'thorn', cost:5, type:'creature', atk:4, hp:9, kw:['bulwark','mend'],rar:'rare',    tx:'Bulwark. Mend — heal your hero 3 when played.', mend:3},
+ {id:'rose-assassin',name:'Rose Assassin',   suit:'thorn', cost:4, type:'creature', atk:5, hp:3, kw:['swift','venom'], rar:'rare',     tx:'Swift. Venom. A petal, then a sting.'},
+ // Star creatures
+ {id:'star-moth',    name:'Star Moth',       suit:'star', cost:1, type:'creature', atk:1, hp:1, kw:['draw1'],         rar:'common',   tx:'Draw a card when played.'},
+ {id:'comet-fox',    name:'Comet Fox',       suit:'star', cost:2, type:'creature', atk:3, hp:2, kw:['swift'],         rar:'common',   tx:'Swift — strikes the moment it lands.'},
+ {id:'oracle-owl',   name:'Oracle Owl',      suit:'star', cost:3, type:'creature', atk:2, hp:5, kw:['draw1'],         rar:'uncommon', tx:'Draw a card when played. It knew you would.'},
+ {id:'void-jester',  name:'Void Jester',     suit:'star', cost:4, type:'creature', atk:5, hp:4, kw:['siphon'],        rar:'uncommon', tx:'Siphon — heals you for the damage it deals.'},
+ {id:'astral-sphinx',name:'Astral Sphinx',   suit:'star', cost:6, type:'creature', atk:6, hp:7, kw:['aegis','rally'], rar:'epic',     tx:'Aegis. Rally — your other creatures gain +1 attack.'},
+ // Spells (16)
+ {id:'spark-bolt',   name:'Spark Bolt',      suit:'ember', cost:1, type:'spell', rar:'common',   tx:'Deal 2 damage to a lane.', ops:[['dmgLane',2]]},
+ {id:'wildfire',     name:'Wildfire',        suit:'ember', cost:3, type:'spell', rar:'uncommon', tx:'Deal 2 damage to every rival creature.', ops:[['dmgAll',2]]},
+ {id:'meteor-toast', name:'Meteor Toast',    suit:'ember', cost:4, type:'spell', rar:'rare',     tx:'Deal 5 damage to a lane. Cheers.', ops:[['dmgLane',5]]},
+ {id:'kindle',       name:'Kindle',          suit:'ember', cost:0, type:'spell', rar:'common',   tx:'Gain 1 mana this turn. Draw a card.', ops:[['mana',1],['draw',1]]},
+ {id:'healing-rain', name:'Healing Rain',    suit:'tide', cost:2, type:'spell', rar:'common',   tx:'Heal your hero 6.', ops:[['healHero',6]]},
+ {id:'frost-lock',   name:'Frost Lock',      suit:'tide', cost:2, type:'spell', rar:'uncommon', tx:'Freeze a lane: that creature skips its next strike. Draw a card.', ops:[['freezeLane',1],['draw',1]]},
+ {id:'tidal-surge',  name:'Tidal Surge',     suit:'tide', cost:3, type:'spell', rar:'uncommon', tx:'Deal 3 damage to a lane and heal your hero 3.', ops:[['dmgLane',3],['healHero',3]]},
+ {id:'second-wind',  name:'Second Wind',     suit:'tide', cost:1, type:'spell', rar:'common',   tx:'Gain 5 Shield.', ops:[['shield',5]]},
+ {id:'venom-dart',   name:'Venom Dart',      suit:'thorn', cost:1, type:'spell', rar:'common',   tx:'Poison a lane for 3 a turn.', ops:[['poisonLane',3]]},
+ {id:'overgrow',     name:'Overgrow',        suit:'thorn', cost:2, type:'spell', rar:'common',   tx:'Give your creature in a lane +2/+3.', ops:[['buffLane',2]]},
+ {id:'bramble-wall', name:'Bramble Wall',    suit:'thorn', cost:2, type:'spell', rar:'uncommon', tx:'Summon a 0/6 Bramble in a lane. Gain 3 Shield.', ops:[['summon',6],['shield',3]]},
+ {id:'thorn-volley', name:'Thorn Volley',    suit:'thorn', cost:3, type:'spell', rar:'rare',     tx:'Deal 2 damage to every rival creature and poison each for 1.', ops:[['dmgAll',2],['poisonAll',1]]},
+ {id:'star-chart',   name:'Star Chart',      suit:'star', cost:1, type:'spell', rar:'common',   tx:'Draw 2 cards.', ops:[['draw',2]]},
+ {id:'gravity-well', name:'Gravity Well',    suit:'star', cost:3, type:'spell', rar:'uncommon', tx:'Deal 4 damage to a lane. Freeze it.', ops:[['dmgLane',4],['freezeLane',1]]},
+ {id:'wish',         name:'A Small Wish',    suit:'star', cost:2, type:'spell', rar:'rare',     tx:'Draw 2 cards and gain 1 mana this turn.', ops:[['draw',2],['mana',1]]},
+ {id:'supernova',    name:'Supernova',       suit:'star', cost:6, type:'spell', rar:'epic',     tx:'Deal 4 damage to every rival creature and 3 to the rival hero.', ops:[['dmgAll',4],['dmgHero',3]]},
+];
+const CARD = Object.fromEntries(CARDS.map(c => [c.id, c]));
+const STARTER = ['cinder-imp','ash-hound','briar-cat','tide-sprite','comet-fox','reef-knight',
+  'spark-bolt','spark-bolt','healing-rain','star-chart','moss-archer','kiln-brute','thornback-boar','venom-dart'];
+const KW_LABEL = {swift:'Swift', splash:'Splash', aegis:'Aegis', bulwark:'Bulwark', venom:'Venom',
+  siphon:'Siphon', mend:'Mend', rally:'Rally', draw1:'Draw'};
+
+/* ---------------- relics (charms), elixirs, rivals, events ---------------- */
+const RELICS = [
+ {id:'brass-lantern', icon:'🏮', name:'Brass Lantern',   desc:'Start every duel with +3 Shield.'},
+ {id:'ember-heart',   icon:'🔥', name:'Ember Heart',     desc:'Your Ember Resonance deals 2 instead of 1.'},
+ {id:'tide-pearl',    icon:'🦪', name:'Tide Pearl',      desc:'Your Tide Resonance heals 4 instead of 2.'},
+ {id:'thorn-crown',   icon:'👑', name:'Thorn Crown',     desc:'Your Thorn Resonance grants 4 Shield.'},
+ {id:'star-compass',  icon:'🧭', name:'Star Compass',    desc:'Draw an extra card on turn 1 of every duel.'},
+ {id:'velvet-purse',  icon:'👛', name:'Velvet Purse',    desc:'Win 40% more coins from duels.'},
+ {id:'iron-teacup',   icon:'🍵', name:'Iron Teacup',     desc:'Heal 4 after every duel you win.'},
+ {id:'moon-dial',     icon:'🌙', name:'Moon Dial',       desc:'Your mana cap is 8 instead of 7.'},
+ {id:'gilded-shoe',   icon:'👞', name:'Gilded Shoe',     desc:'Your first creature each duel has Swift.'},
+ {id:'glass-knife',   icon:'🗡️', name:'Glass Knife',     desc:'Your spells deal +1 damage.'},
+ {id:'oak-heart',     icon:'🌳', name:'Oak Heart',       desc:'+8 max hero health, heal 8 now.'},
+ {id:'phoenix-feather',icon:'🪶',name:'Phoenix Feather', desc:'Once per run, survive a killing blow at 1 health.'},
+];
+const RELIC = Object.fromEntries(RELICS.map(r => [r.id, r]));
+const ELIXIRS = [
+ {id:'elixir-fire', icon:'🧪', name:'Ember Elixir', desc:'Deal 4 damage to a lane.', ops:[['dmgLane',4]]},
+ {id:'elixir-mist', icon:'💨', name:'Mist Elixir',  desc:'Freeze every rival creature.', ops:[['freezeAll',1]]},
+ {id:'elixir-life', icon:'💚', name:'Life Elixir',  desc:'Heal your hero 8.', ops:[['healHero',8]]},
+ {id:'elixir-mind', icon:'🔮', name:'Mind Elixir',  desc:'Draw 3 cards.', ops:[['draw',3]]},
+ {id:'elixir-rage', icon:'😤', name:'Rage Elixir',  desc:'Your creatures gain +2 attack this duel.', ops:[['rageAll',2]]},
+];
+const RIVALS = [
+ {name:'Pip the Page',      title:'Keeper of the First Lantern', hue:28,  hp:22, suits:['ember','thorn'], line:'“Mind the carpet. It bites.”', power:0},
+ {name:'Madame Mistral',    title:'The Tide Reader',             hue:205, hp:28, suits:['tide','star'],   line:'“The cards already told me.”', power:1},
+ {name:'Sir Bramble',       title:'Knight of the Hedge',         hue:130, hp:34, suits:['thorn','ember'], line:'“En garde, gardener.”', power:1},
+ {name:'The Comet Twins',   title:'Two Smiles, One Deck',        hue:265, hp:35, suits:['star','ember'],  line:'“We finish each other’s turns.”', power:2},
+ {name:'Captain Undertow',  title:'Drowned Court Champion',      hue:190, hp:38, suits:['tide','thorn'],  line:'“The deep always collects.”', power:2},
+ {name:'Baroness Emberly',  title:'Hostess of the Kiln Ball',    hue:12,  hp:40, suits:['ember','star'],  line:'“Darling, you look flammable.”', power:3},
+ {name:'The Thorn Duchess', title:'Regent of the Rose Maze',     hue:330, hp:42, suits:['thorn','tide'],  line:'“Every rose here is armed.”', power:3},
+ {name:'Archon Vesper',     title:'Voice of the Ninth Bell',     hue:250, hp:45, suits:['star','tide'],   line:'“Your fate is already dealt.”', power:4},
+ {name:'THE LANTERN KING',  title:'Sovereign of the Velvet Table',hue:45, hp:54, suits:['ember','tide','thorn','star'], line:'“Sit. The last hand is mine.”', power:5, boss:true},
+];
+const EVENTS = [
+ {icon:'🕯️', name:'The Candle Merchant', text:'A merchant offers a strange candle. “Light it, and your deck remembers fire.”',
+  choices:[{label:'Light it — upgrade a random card', fx:'upgrade'}, {label:'Buy wax — heal 6 for 20 coins', fx:'heal20'}, {label:'Walk away', fx:'none'}]},
+ {icon:'🪞', name:'The Mirror Table', text:'Your reflection deals you a hand of your own cards, smiling a half-second too late.',
+  choices:[{label:'Take the hand — duplicate a random card', fx:'dupe'}, {label:'Shatter it — gain 45 coins, lose 3 health', fx:'shatter'}, {label:'Bow and leave', fx:'none'}]},
+ {icon:'🦉', name:'The Oracle’s Bargain', text:'An owl in a waistcoat offers knowledge, priced in blood and coin.',
+  choices:[{label:'Pay 30 coins — gain a random relic', fx:'relic30'}, {label:'Pay 5 health — draw a rare card into your deck', fx:'rare5'}, {label:'Decline politely', fx:'none'}]},
+ {icon:'🎭', name:'The Masked Dealer', text:'“One card, face down. It is always the card you need. Probably.”',
+  choices:[{label:'Take it — add a random epic (70%) or lose 4 health', fx:'gamble'}, {label:'Tip 15 coins — heal 5', fx:'tip'}, {label:'Leave the mask be', fx:'none'}]},
+];
+/* ---------------- code-drawn art (SVG, no images) ---------------- */
+function hashStr(s){ let h = 2166136261; for (const ch of s){ h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+function creatureArt(card, size){
+  const suit = SUITS[card.suit], h = hashStr(card.id), r = mulberry(h);
+  const ears = ri2(r, 3), horns = ri2(r, 3), spots = 2 + ri2(r, 4);
+  let spotSvg = '';
+  for (let i = 0; i < spots; i++) spotSvg += `<circle cx="${18 + r() * 64}" cy="${30 + r() * 44}" r="${3 + r() * 5}" fill="#ffffff55"/>`;
+  const earSvg = ears === 0
+    ? '<path d="M28 30 L22 8 L42 22 Z" fill="BODY"/><path d="M72 30 L78 8 L58 22 Z" fill="BODY"/>'
+    : ears === 1 ? '<circle cx="26" cy="24" r="11" fill="BODY"/><circle cx="74" cy="24" r="11" fill="BODY"/>'
+    : '<path d="M30 26 Q50 4 70 26 L64 34 Q50 20 36 34 Z" fill="BODY"/>';
+  const hornSvg = horns === 0 ? '' : horns === 1
+    ? '<path d="M34 20 Q28 4 18 2 Q30 14 30 24 Z" fill="#ffe9b8"/><path d="M66 20 Q72 4 82 2 Q70 14 70 24 Z" fill="#ffe9b8"/>'
+    : '<path d="M50 16 L44 2 L56 2 Z" fill="#ffe9b8"/>';
+  const body = `hsl(${(h % 30) + (card.suit === 'ember' ? 6 : card.suit === 'tide' ? 192 : card.suit === 'thorn' ? 100 : 252)} 62% 46%)`;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true">
+    <rect width="100" height="100" fill="${suit.soft}"/>
+    <circle cx="50" cy="46" r="34" fill="${suit.color}" opacity=".22"/>
+    ${earSvg.replaceAll('BODY', body)}${hornSvg}
+    <ellipse cx="50" cy="58" rx="30" ry="27" fill="${body}"/>
+    <ellipse cx="50" cy="68" rx="17" ry="14" fill="#ffffff88"/>
+    ${spotSvg}
+    <circle cx="39" cy="52" r="5.2" fill="#1d1030"/><circle cx="61" cy="52" r="5.2" fill="#1d1030"/>
+    <circle cx="40.8" cy="50.2" r="1.8" fill="#fff"/><circle cx="62.8" cy="50.2" r="1.8" fill="#fff"/>
+    <path d="M42 66 Q50 72 58 66" stroke="#1d1030" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <text x="50" y="96" text-anchor="middle" font-size="17" fill="${suit.color}" font-weight="bold">${suit.icon} ${suit.name}</text>
+  </svg>`;
+}
+function ri2(r, n){ return Math.floor(r() * n); }
+function spellArt(card, size){
+  const suit = SUITS[card.suit], h = hashStr(card.id);
+  let rays = '';
+  for (let i = 0; i < 8; i++){ const a = i * Math.PI / 4 + (h % 10) / 20;
+    rays += `<line x1="${50 + Math.cos(a) * 20}" y1="${44 + Math.sin(a) * 20}" x2="${50 + Math.cos(a) * 34}" y2="${44 + Math.sin(a) * 34}" stroke="${suit.color}" stroke-width="4" stroke-linecap="round" opacity=".75"/>`; }
+  return `<svg width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true">
+    <rect width="100" height="100" fill="${suit.soft}"/>${rays}
+    <circle cx="50" cy="44" r="19" fill="${suit.color}"/>
+    <text x="50" y="53" text-anchor="middle" font-size="24" fill="#fff" font-weight="bold">${suit.icon}</text>
+    <text x="50" y="96" text-anchor="middle" font-size="17" fill="${suit.color}" font-weight="bold">${suit.name} spell</text>
+  </svg>`;
+}
+function portrait(hue, size, crown){
+  return `<svg width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true">
+    <rect width="100" height="100" fill="hsl(${hue} 55% 30%)"/>
+    <circle cx="50" cy="42" r="26" fill="hsl(${hue} 70% 72%)"/>
+    <path d="M16 100 Q22 70 50 68 Q78 70 84 100 Z" fill="hsl(${hue} 60% 38%)"/>
+    ${crown ? '<path d="M28 24 L34 6 L46 18 L50 2 L54 18 L66 6 L72 24 Z" fill="#ffd98a" stroke="#c98a2d" stroke-width="2"/>' :
+      `<path d="M24 34 Q50 8 76 34 L70 40 Q50 22 30 40 Z" fill="hsl(${hue} 65% 22%)"/>`}
+    <circle cx="41" cy="42" r="3.6" fill="#1d1030"/><circle cx="59" cy="42" r="3.6" fill="#1d1030"/>
+    <path d="M42 56 Q50 61 58 56" stroke="#1d1030" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <circle cx="50" cy="82" r="7" fill="#ffd98a"/><text x="50" y="87" text-anchor="middle" font-size="11">🏮</text>
+  </svg>`;
+}
+function cardHTML(card, opts = {}){
+  const suit = SUITS[card.suit];
+  const up = opts.upgraded;
+  const atk = card.atk != null ? card.atk + (up ? 1 : 0) : null;
+  const hp = card.hp != null ? card.hp + (up ? 2 : 0) : null;
+  return `<div class="card kind-${card.type} ${card.rar} ${opts.cls || ''}" ${opts.attrs || ''}
+      style="background:linear-gradient(165deg,#fdf6e0,${suit.soft} 78%,#e8d09c)">
+    <div class="cost" title="Mana cost">${card.cost}</div>
+    <div class="suit" style="color:${suit.color}" title="${suit.name}">${suit.icon}</div>
+    <div class="nm">${esc(card.name)}${up ? ' +' : ''}</div>
+    <div class="art">${card.type === 'creature' ? creatureArt(card, 80) : spellArt(card, 80)}</div>
+    ${card.kw && card.kw.length ? `<div class="kw" style="color:${suit.color}">${card.kw.map(k => KW_LABEL[k]).join(' · ')}</div>` : ''}
+    <div class="tx">${esc(card.tx)}</div>
+    ${card.type === 'creature' ? `<div class="stats"><div class="atk" title="Attack">${atk}</div><div class="hp" title="Health">${hp}</div></div>` : ''}
+  </div>`;
+}
+const backHTML = cls => `<div class="card back ${cls || ''}"><div class="lantern">🏮</div></div>`;
+
+/* ---------------- meta (journal / stats / unlocks) ---------------- */
+const META_KEY = 'lantern-court-meta-v1';
+let meta = {runs:0, wins:0, duelsWon:0, bestTier:0, seen:[], rank:0};
+try { const m = JSON.parse(localStorage.getItem(META_KEY) || 'null'); if (m) meta = Object.assign(meta, m); } catch (e) {}
+function saveMeta(){ try { localStorage.setItem(META_KEY, JSON.stringify(meta)); } catch (e) {} }
+function seeCard(id){ if (!meta.seen.includes(id)){ meta.seen.push(id); saveMeta(); } }
+
+/* ---------------- game state ---------------- */
+let G = null;         // whole session
+let toastTimer = null;
+function toast(msg){ const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
+  $app.appendChild(t); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.remove(), 2600); }
+function floatText(txt, color, x, y){ const f = document.createElement('div'); f.className = 'float';
+  f.textContent = txt; f.style.color = color; f.style.left = x + 'px'; f.style.top = y + 'px';
+  $app.appendChild(f); setTimeout(() => f.remove(), 1200); }
+let muted = false, audioCtx = null;
+function beep(freq, dur = 0.09, type = 'sine', vol = 0.05){
+  if (muted) return;
+  try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type; o.frequency.value = freq; g.gain.value = vol;
+    g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+    o.connect(g).connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + dur);
+  } catch (e) {}
+}
+const sfx = { play:() => beep(520, .08, 'triangle'), hit:() => beep(150, .12, 'sawtooth', .04),
+  coin:() => { beep(880, .07); setTimeout(() => beep(1320, .09), 70); },
+  win:() => [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => beep(f, .16, 'triangle'), i * 110)),
+  lose:() => [392, 330, 262].forEach((f, i) => setTimeout(() => beep(f, .2, 'triangle'), i * 140)) };
+
+function newRun(seed, rank){
+  rng = mulberry(seed);
+  G = { screen:'map', seed, rank: rank || 0, tier:0, hp:32, maxHp:32, coins:60,
+    deck: STARTER.map(id => ({id, up:false})), relics:[], elixirs:['elixir-life'],
+    duel:null, draft:null, shop:null, event:null, nodes:null, log:[],
+    stats:{duels:0, cardsPlayed:0, dmgDealt:0, coinsEarned:0, turns:0}, featherUsed:false };
+  meta.runs++; saveMeta();
+  genNodes();
+}
+function genNodes(){
+  // 9 tiers: rival index = tier; node kinds branch except boss tier
+  const kinds = [];
+  for (let t = 0; t < 9; t++){
+    if (t === 8) kinds.push([{kind:'boss'}]);
+    else if (t === 0) kinds.push([{kind:'duel'}]);
+    else {
+      const opts = [{kind:'duel'}];
+      const pool = shuffle(['elite','shop','rest','event','duel'].slice());
+      opts.push({kind:pool[0]});
+      if (t % 2 === 0) opts.push({kind:pool[1]});
+      kinds.push(opts);
+    }
+  }
+  G.nodes = kinds;
+}
+const NODE_INFO = {
+  duel:{icon:'⚔️', name:'Duel', reward:'Draft a card · coins'},
+  elite:{icon:'♛', name:'Elite Duel', reward:'Draft + a relic · more coins'},
+  shop:{icon:'🛒', name:'Lantern Market', reward:'Buy cards, relics, elixirs'},
+  rest:{icon:'🛋️', name:'Velvet Alcove', reward:'Heal or upgrade a card'},
+  event:{icon:'🎭', name:'A Strange Table', reward:'A choice, for better or worse'},
+  boss:{icon:'👑', name:'The Lantern King', reward:'Win the court'},
+};
+function hasRelic(id){ return G.relics.includes(id); }
+function gainCoins(n){ if (hasRelic('velvet-purse')) n = Math.round(n * 1.4);
+  G.coins += n; G.stats.coinsEarned += n; return n; }
+function healHeroRun(n){ G.hp = Math.min(G.maxHp, G.hp + n); }
+/* ---------------- duel engine ----------------
+   Zones per side: deck / hand / discard; board = 3 lanes, one
+   creature each. Every card instance has a unique uid and lives
+   in exactly one zone. Effects resolve through applyOps().      */
+let uidSeq = 1;
+function rivalDeck(rival){
+  const pool = CARDS.filter(c => rival.suits.includes(c.suit) &&
+    c.cost <= 3 + rival.power && (rival.power >= 2 || c.rar === 'common' || c.rar === 'uncommon'));
+  const deck = [];
+  const size = 12 + rival.power * 2;
+  for (let i = 0; i < size; i++){
+    const c = pick(pool);
+    deck.push({id:c.id, up: rival.power >= 3 && rng() < 0.3});
+  }
+  return deck;
+}
+function startDuel(kind){
+  const rival = RIVALS[G.tier];
+  const elite = kind === 'elite';
+  const mkSide = (deckList, hp) => ({ hp, maxHp:hp, shield:0, mana:0, manaCap:0,
+    deck: shuffle(deckList.map(d => ({uid:uidSeq++, id:d.id, up:!!d.up}))),
+    hand:[], discard:[], lanes:[null, null, null] });
+  const bonus = (elite ? 6 : 0) + G.rank * 3;
+  G.duel = { kind, rival, elite, turn:0, phase:'player', selected:-1, elixirMode:null,
+    log:[], suitsPlayed:{}, firstCreature:true, over:false, intent:'',
+    me: mkSide(G.deck, G.hp), foe: mkSide(rivalDeck(rival), rival.hp + bonus) };
+  G.duel.me.maxHp = G.maxHp;
+  if (hasRelic('brass-lantern')) G.duel.me.shield += 3;
+  drawCards(G.duel.me, hasRelic('star-compass') ? 6 : 5);
+  drawCards(G.duel.foe, 5);
+  G.deck.forEach(d => seeCard(d.id));
+  G.screen = 'duel';
+  beginPlayerTurn(true);
+  dlog(`${rival.name} ${rival.line}`);
+}
+function dlog(msg){ G.duel.log.unshift(msg); G.duel.log = G.duel.log.slice(0, 5); }
+function drawCards(side, n){
+  for (let i = 0; i < n; i++){
+    if (!side.deck.length){ side.deck = shuffle(side.discard); side.discard = [];
+      if (!side.deck.length) return; }
+    const c = side.deck.pop();
+    if (side.hand.length >= 8){ side.discard.push(c); if (side === G.duel.me) dlog('Hand full — a card burned away.'); }
+    else side.hand.push(c);
+  }
+}
+function manaCapMax(){ return hasRelic('moon-dial') ? 8 : 7; }
+function beginPlayerTurn(first){
+  const d = G.duel; d.turn++; G.stats.turns++;
+  d.phase = 'player'; d.selected = -1; d.suitsPlayed = {};
+  d.me.manaCap = Math.min(manaCapMax(), d.turn + 1); // turn1 = 2 mana: lively openings
+  d.me.mana = d.me.manaCap;
+  if (!first) drawCards(d.me, 2); // the challenger draws two: the court's one courtesy
+  tickPoison(d.me, 'You');
+  planIntent();
+  if (!checkDuelEnd()) render();
+}
+function planIntent(){
+  const d = G.duel, foe = d.foe;
+  const mana = Math.min(7, d.turn + 1);
+  let budget = mana, summons = 0, spells = 0;
+  const sorted = foe.hand.slice().sort((a, b) => CARD[b.id].cost - CARD[a.id].cost);
+  for (const inst of sorted){ const c = CARD[inst.id];
+    if (c.cost <= budget){ budget -= c.cost; if (c.type === 'creature') summons++; else spells++; } }
+  const striking = foe.lanes.filter(Boolean).reduce((s, c) => s + c.atk, 0);
+  const parts = [];
+  if (summons) parts.push(`summon <b>${summons}</b> creature${summons > 1 ? 's' : ''}`);
+  if (spells) parts.push(`cast <b>${spells}</b> spell${spells > 1 ? 's' : ''}`);
+  if (striking) parts.push(`strike for <b>${striking}</b> across the lanes`);
+  if (!parts.length) parts.push('watch and wait');
+  d.intent = `${esc(d.rival.name)} plans to ${parts.join(' · ')} — you have ${d.me.hp} health${d.me.shield ? ` + ${d.me.shield} shield` : ''}.`;
+}
+function makeCreature(inst, owner){
+  const c = CARD[inst.id];
+  return { uid:inst.uid, id:inst.id, up:inst.up, owner,
+    atk: c.atk + (inst.up ? 1 : 0), hp: c.hp + (inst.up ? 2 : 0),
+    maxHp: c.hp + (inst.up ? 2 : 0), kw: c.kw.slice(), poison:0, frozen:false,
+    aegisUp: c.kw.includes('aegis') };
+}
+function damageCreature(cr, amount, source){
+  if (!cr || amount <= 0) return 0;
+  if (cr.aegisUp){ cr.aegisUp = false; dlog(`${CARD[cr.id].name}'s Aegis shrugs off the blow.`); return 0; }
+  let dealt = amount;
+  if (cr.kw.includes('bulwark')) dealt = Math.max(0, amount - 1);
+  cr.hp -= dealt;
+  if (source === 'me') G.stats.dmgDealt += dealt;
+  return dealt;
+}
+function damageHero(side, amount, source){
+  if (amount <= 0) return 0;
+  const absorbed = Math.min(side.shield, amount);
+  side.shield -= absorbed;
+  const dealt = amount - absorbed;
+  side.hp -= dealt;
+  if (source === 'me') G.stats.dmgDealt += dealt;
+  return dealt;
+}
+function cleanupBoard(){
+  const d = G.duel;
+  for (const side of [d.me, d.foe]) for (let l = 0; l < 3; l++){
+    const cr = side.lanes[l];
+    if (cr && cr.hp <= 0){ side.lanes[l] = null; side.discard.push({uid:cr.uid, id:cr.id, up:cr.up});
+      dlog(`${CARD[cr.id].name} leaves the table.`); }
+  }
+}
+function tickPoison(side, label){
+  for (let l = 0; l < 3; l++){ const cr = side.lanes[l];
+    if (cr && cr.poison > 0){ cr.hp -= cr.poison; dlog(`☠ ${CARD[cr.id].name} takes ${cr.poison} poison.`); } }
+  cleanupBoard();
+}
+/* The one effect interpreter. ctx: {me, foe, lane, byPlayer} */
+function applyOps(ops, ctx){
+  const d = G.duel;
+  const spellBonus = ctx.byPlayer && hasRelic('glass-knife') ? 1 : 0;
+  for (const [op, amt] of ops){
+    if (op === 'dmgLane'){ const cr = ctx.foe.lanes[ctx.lane];
+      if (cr) damageCreature(cr, amt + spellBonus, ctx.byPlayer ? 'me' : 'foe');
+      else damageHero(ctx.foe, amt + spellBonus, ctx.byPlayer ? 'me' : 'foe'); }
+    else if (op === 'dmgAll'){ for (let l = 0; l < 3; l++) if (ctx.foe.lanes[l])
+      damageCreature(ctx.foe.lanes[l], amt + spellBonus, ctx.byPlayer ? 'me' : 'foe'); }
+    else if (op === 'dmgHero') damageHero(ctx.foe, amt + spellBonus, ctx.byPlayer ? 'me' : 'foe');
+    else if (op === 'healHero') ctx.me.hp = Math.min(ctx.me.maxHp, ctx.me.hp + amt);
+    else if (op === 'shield') ctx.me.shield += amt;
+    else if (op === 'draw') drawCards(ctx.me, amt);
+    else if (op === 'mana') ctx.me.mana += amt;
+    else if (op === 'poisonLane'){ const cr = ctx.foe.lanes[ctx.lane];
+      if (cr){ cr.poison += amt; dlog(`☠ ${CARD[cr.id].name} is poisoned (${cr.poison}/turn).`); }
+      else damageHero(ctx.foe, 2, ctx.byPlayer ? 'me' : 'foe'); }
+    else if (op === 'poisonAll'){ for (let l = 0; l < 3; l++) if (ctx.foe.lanes[l]) ctx.foe.lanes[l].poison += amt; }
+    else if (op === 'buffLane'){ const cr = ctx.me.lanes[ctx.lane];
+      if (cr){ cr.atk += amt; cr.hp += amt + 1; cr.maxHp += amt + 1; } }
+    else if (op === 'freezeLane'){ const cr = ctx.foe.lanes[ctx.lane];
+      if (cr){ cr.frozen = true; dlog(`❄ ${CARD[cr.id].name} is frozen and will skip its strike.`); } }
+    else if (op === 'freezeAll'){ ctx.foe.lanes.forEach(cr => { if (cr) cr.frozen = true; }); }
+    else if (op === 'rageAll'){ ctx.me.lanes.forEach(cr => { if (cr) cr.atk += amt; }); }
+    else if (op === 'summon'){ if (!ctx.me.lanes[ctx.lane]){
+      ctx.me.lanes[ctx.lane] = { uid:uidSeq++, id:'bramble-wall', up:false, owner:ctx.byPlayer ? 'me' : 'foe',
+        atk:0, hp:amt, maxHp:amt, kw:['bulwark'], poison:0, frozen:false, aegisUp:false, token:true, tokenName:'Bramble' }; } }
+  }
+  cleanupBoard();
+}
+function resonance(suit){
+  const d = G.duel;
+  if (suit === 'ember'){ const targets = [0,1,2].filter(l => d.foe.lanes[l]);
+    const amt = hasRelic('ember-heart') ? 2 : 1;
+    if (targets.length) damageCreature(d.foe.lanes[pick(targets)], amt, 'me');
+    else damageHero(d.foe, amt, 'me');
+    dlog(`◆ Ember Resonance — ${amt} damage!`); }
+  else if (suit === 'tide'){ const amt = hasRelic('tide-pearl') ? 4 : 2;
+    d.me.hp = Math.min(d.me.maxHp, d.me.hp + amt); dlog(`● Tide Resonance — heal ${amt}.`); }
+  else if (suit === 'thorn'){ const amt = hasRelic('thorn-crown') ? 4 : 2;
+    d.me.shield += amt; dlog(`▲ Thorn Resonance — +${amt} Shield.`); }
+  else if (suit === 'star'){ drawCards(d.me, 1);
+    if (d.me.hand.length > 1){ const i = ri(d.me.hand.length); d.me.discard.push(d.me.hand.splice(i, 1)[0]); }
+    dlog('★ Star Resonance — draw, then discard.'); }
+  cleanupBoard();
+}
+function playCard(handIdx, lane){
+  const d = G.duel, inst = d.me.hand[handIdx]; if (!inst) return false;
+  const card = CARD[inst.id];
+  if (d.me.mana < card.cost) { toast('Not enough mana'); return false; }
+  if (card.type === 'creature' && d.me.lanes[lane]) { toast('That lane is occupied'); return false; }
+  d.me.mana -= card.cost;
+  d.me.hand.splice(handIdx, 1);
+  d.selected = -1; G.stats.cardsPlayed++;
+  seeCard(card.id);
+  dlog(`You play ${card.name}${card.type === 'creature' ? ` in lane ${lane + 1}` : ''}.`);
+  sfx.play();
+  if (card.type === 'creature'){
+    const cr = makeCreature(inst, 'me');
+    if (d.firstCreature && hasRelic('gilded-shoe') && !cr.kw.includes('swift')) cr.kw.push('swift');
+    d.firstCreature = false;
+    d.me.lanes[lane] = cr;
+    if (cr.kw.includes('mend')){ const amt = card.mend || 2;
+      d.me.hp = Math.min(d.me.maxHp, d.me.hp + amt); dlog(`✚ Mend — heal ${amt}.`); }
+    if (cr.kw.includes('rally')) d.me.lanes.forEach((o, l) => { if (o && l !== lane) o.atk += 1; });
+    if (cr.kw.includes('draw1')) drawCards(d.me, 1);
+    if (cr.kw.includes('swift')) strikeLane('me', lane);
+  } else {
+    d.me.discard.push(inst);
+    applyOps(card.ops, {me:d.me, foe:d.foe, lane, byPlayer:true});
+  }
+  d.suitsPlayed[card.suit] = (d.suitsPlayed[card.suit] || 0) + 1;
+  if (d.suitsPlayed[card.suit] >= 2) resonance(card.suit);
+  cleanupBoard();
+  if (!checkDuelEnd()) render();
+  return true;
+}
+function strikeLane(who, lane){
+  const d = G.duel;
+  const atkSide = who === 'me' ? d.me : d.foe;
+  const defSide = who === 'me' ? d.foe : d.me;
+  const cr = atkSide.lanes[lane]; if (!cr || cr.atk <= 0) return;
+  if (cr.frozen){ cr.frozen = false; dlog(`❄ ${CARD[cr.id].name} thaws instead of striking.`); return; }
+  const target = defSide.lanes[lane];
+  let dealt = 0;
+  if (target){ dealt = damageCreature(target, cr.atk, who);
+    dlog(`${CARD[cr.id].name} hits ${CARD[target.id].name} for ${dealt}.`);
+    if (cr.kw.includes('venom') && target.hp > 0){ target.poison += 2; dlog(`☠ Venom — ${CARD[target.id].name} poisoned.`); }
+  } else { dealt = damageHero(defSide, cr.atk, who);
+    dlog(`${CARD[cr.id].name} strikes the ${who === 'me' ? 'rival' : 'you'} for ${dealt}!`); }
+  if (cr.kw.includes('splash')) for (const l of [lane - 1, lane + 1])
+    if (l >= 0 && l < 3 && defSide.lanes[l]) damageCreature(defSide.lanes[l], 1, who);
+  if (cr.kw.includes('siphon') && dealt > 0)
+    atkSide.hp = Math.min(atkSide.maxHp, atkSide.hp + dealt);
+  sfx.hit();
+  cleanupBoard();
+}
+function endPlayerTurn(){
+  const d = G.duel; if (d.phase !== 'player' || d.over) return;
+  d.phase = 'anim'; d.selected = -1;
+  dlog('— Your creatures strike —');
+  for (let l = 0; l < 3; l++) strikeLane('me', l);
+  render();
+  if (checkDuelEnd()) return;
+  setTimeout(enemyTurn, qs.has('shot') || qs.has('autotest') ? 0 : 650);
+}
+function enemyTurn(){
+  const d = G.duel; if (d.over) return;
+  tickPoison(d.foe, 'Rival');
+  if (checkDuelEnd()) return;
+  d.foe.manaCap = Math.min(7, d.turn + 1);
+  d.foe.mana = d.foe.manaCap;
+  drawCards(d.foe, 1);
+  // AI: creatures into empty lanes first (prefer lanes facing weak/no blocker),
+  // then removal spells at your strongest creature, then value spells.
+  let guard = 0;
+  while (guard++ < 12){
+    const playable = d.foe.hand.map((inst, i) => ({inst, i, c:CARD[inst.id]}))
+      .filter(x => x.c.cost <= d.foe.mana)
+      .sort((a, b) => b.c.cost - a.c.cost);
+    if (!playable.length) break;
+    const creatures = playable.filter(x => x.c.type === 'creature');
+    const empty = [0,1,2].filter(l => !d.foe.lanes[l]);
+    let acted = false;
+    if (creatures.length && empty.length){
+      const x = creatures[0];
+      const lane = empty.sort((a, b) => (d.me.lanes[a] ? d.me.lanes[a].hp : 0) - (d.me.lanes[b] ? d.me.lanes[b].hp : 0))[0];
+      d.foe.mana -= x.c.cost; d.foe.hand.splice(x.i, 1);
+      const cr = makeCreature(x.inst, 'foe'); d.foe.lanes[lane] = cr;
+      dlog(`${d.rival.name} summons ${x.c.name} in lane ${lane + 1}.`);
+      if (cr.kw.includes('mend')) d.foe.hp = Math.min(d.foe.maxHp, d.foe.hp + (x.c.mend || 2));
+      if (cr.kw.includes('rally')) d.foe.lanes.forEach((o, l) => { if (o && l !== lane) o.atk += 1; });
+      if (cr.kw.includes('draw1')) drawCards(d.foe, 1);
+      if (cr.kw.includes('swift')) strikeLane('foe', lane);
+      acted = true;
+    } else {
+      const spells = playable.filter(x => x.c.type === 'spell');
+      if (spells.length){
+        const x = spells[0];
+        const myLanes = [0,1,2].filter(l => d.me.lanes[l])
+          .sort((a, b) => d.me.lanes[b].atk - d.me.lanes[a].atk);
+        const lane = myLanes.length ? myLanes[0] : ri(3);
+        d.foe.mana -= x.c.cost; d.foe.hand.splice(x.i, 1); d.foe.discard.push(x.inst);
+        dlog(`${d.rival.name} casts ${x.c.name}.`);
+        applyOps(x.c.ops, {me:d.foe, foe:d.me, lane, byPlayer:false});
+        acted = true;
+      }
+    }
+    if (!acted) break;
+    if (checkDuelEnd()) return;
+  }
+  dlog(`— ${d.rival.name}'s creatures strike —`);
+  for (let l = 0; l < 3; l++) strikeLane('foe', l);
+  render();
+  if (checkDuelEnd()) return;
+  setTimeout(() => beginPlayerTurn(false), qs.has('shot') || qs.has('autotest') ? 0 : 650);
+}
+function checkDuelEnd(){
+  const d = G.duel; if (!d || d.over) return d && d.over;
+  if (d.foe.hp <= 0){ d.over = true; duelWon(); return true; }
+  if (d.me.hp <= 0){
+    if (hasRelic('phoenix-feather') && !G.featherUsed){
+      G.featherUsed = true; d.me.hp = 1; d.me.shield += 5;
+      dlog('🪶 The Phoenix Feather burns — you survive at 1 health!');
+      toast('🪶 Phoenix Feather saved you!');
+      render(); return false;
+    }
+    d.over = true; duelLost(); return true;
+  }
+  return false;
+}
+function duelWon(){
+  const d = G.duel;
+  G.hp = Math.max(1, d.me.hp);
+  G.stats.duels++; meta.duelsWon++; saveMeta();
+  sfx.win();
+  if (d.rival.boss){ G.screen = 'win'; meta.wins++; meta.rank = Math.max(meta.rank, G.rank + 1);
+    meta.bestTier = 9; saveMeta(); render(); return; }
+  healHeroRun(3); // court courtesy: tea and a moment to breathe
+  if (hasRelic('iron-teacup')) healHeroRun(4);
+  const coins = gainCoins((d.elite ? 55 : 34) + G.tier * 6 + ri(12));
+  sfx.coin();
+  // draft: 3 cards, rarity weighted by tier
+  const opts = [];
+  while (opts.length < 3){
+    const roll = rng();
+    const want = roll < 0.08 + G.tier * 0.012 ? 'epic' : roll < 0.32 ? 'rare' : roll < 0.62 ? 'uncommon' : 'common';
+    const pool = CARDS.filter(c => c.rar === want);
+    const c = pick(pool);
+    if (!opts.includes(c.id)) opts.push(c.id);
+  }
+  opts.forEach(seeCard);
+  G.draft = { cards:opts, coins, elite:d.elite,
+    relic: d.elite ? pick(RELICS.filter(r => !G.relics.includes(r.id)).map(r => r.id).concat([null])) : null };
+  G.screen = 'draft';
+  render();
+}
+function duelLost(){
+  G.hp = 0; meta.bestTier = Math.max(meta.bestTier, G.tier); saveMeta();
+  sfx.lose(); G.screen = 'loss'; render();
+}
+function afterNode(){
+  G.tier++;
+  meta.bestTier = Math.max(meta.bestTier, G.tier); saveMeta();
+  G.duel = null; G.draft = null; G.shop = null; G.event = null;
+  G.screen = 'map'; render();
+}
+/* ---------------- rendering ---------------- */
+let overlay = null; // 'help' | 'journal' | 'deck' | null
+function topbar(){
+  if (!G) return `<div class="topbar"><div class="brand">🏮 LANTERN COURT<small>DUELS OF THE VELVET TABLE</small></div>
+    <div class="spacer"></div>
+    <span class="pill">🏆 Court rank <b>${meta.rank}</b></span>
+    <span class="pill">📖 Journal <b>${meta.seen.length}/40</b></span>
+    <button class="ghost" data-act="journal">Journal</button>
+    <button class="ghost" data-act="help">How to play</button>
+    <button class="ghost" data-act="mute">${muted ? '🔇' : '🔊'}</button></div>`;
+  return `<div class="topbar"><div class="brand">🏮 LANTERN COURT<small>TABLE ${Math.min(9, G.tier + 1)} OF 9 · SEED ${G.seed}</small></div>
+    <div class="spacer"></div>
+    <span class="pill">❤️ <b>${G.hp}</b>/${G.maxHp}</span>
+    <span class="pill">🪙 <b>${G.coins}</b></span>
+    <span class="pill">🃏 Deck <b>${G.deck.length}</b></span>
+    <span class="pill">🏮 Relics <b>${G.relics.length}</b></span>
+    <button class="ghost" data-act="deck">Deck</button>
+    <button class="ghost" data-act="help">Help</button>
+    <button class="ghost" data-act="mute">${muted ? '🔇' : '🔊'}</button></div>`;
+}
+function ladderHTML(){
+  let h = '<div class="ladder">';
+  for (let t = 0; t < 9; t++){
+    const cls = t < G.tier ? 'done' : t === G.tier ? 'now' : '';
+    const icon = t === 8 ? '👑' : t < G.tier ? '✓' : '🏮';
+    h += `<div class="rung ${cls} ${t === 8 ? 'boss' : ''}" title="${esc(RIVALS[t].name)}">${icon}</div>`;
+    if (t < 8) h += '<span style="color:#8a6bb8">—</span>';
+  }
+  return h + '</div>';
+}
+function renderTitle(){
+  const showcase = ['lantern-wyrm','wave-dancer','rose-assassin','astral-sphinx','supernova']
+    .map(id => cardHTML(CARD[id], {cls:''})).join('');
+  $app.innerHTML = topbar() + `
+  <div style="margin-top:6px">
+    <h1 class="title">LANTERN COURT</h1>
+    <div class="subtitle">— DUELS OF THE VELVET TABLE —</div>
+    <p class="center" style="font-size:18px; color:#efe6ff; margin:12px auto 4px; max-width:880px; line-height:1.5">
+      Nine lantern-lit tables. A deck you draft card by card. Rivals whose next move is
+      <b style="color:#ffd98a">written above their heads</b> — if you dare to read it.
+      Dethrone the Lantern King, or be dealt out of the court.</p>
+    <div class="chips" style="margin:12px 0">
+      <span class="chip"><b>40</b> original cards · 4 suits</span>
+      <span class="chip"><b>3-lane</b> duels, telegraphed intent</span>
+      <span class="chip"><b>Resonance</b> suit combos</span>
+      <span class="chip"><b>12</b> relics · draft · market · events</span>
+      <span class="chip"><b>9</b> rivals + a two-suit boss court</span>
+    </div>
+    <div class="hand" style="min-height:196px">${showcase}</div>
+    <div class="center" style="margin-top:14px; display:flex; gap:14px; justify-content:center; align-items:center">
+      <button class="big" data-act="start">🏮 &nbsp;Take your seat</button>
+      <label class="small">Seed <input type="text" id="seedInput" size="8" value="${1000 + Math.floor(Math.random() * 9000)}"></label>
+      <label class="small">Court rank
+        <select id="rankInput">${[0,1,2,3].map(r =>
+          `<option value="${r}" ${r === Math.min(3, meta.rank) ? 'selected' : ''} ${r > meta.rank ? 'disabled' : ''}>${['Guest','Courtier','Duelist','Champion'][r]}${r > meta.rank ? ' 🔒' : ''}</option>`).join('')}
+        </select></label>
+    </div>
+    <p class="center small" style="margin-top:10px">Mouse or keyboard — <span class="kbd">1</span>–<span class="kbd">8</span> pick a card,
+      <span class="kbd">Q</span><span class="kbd">W</span><span class="kbd">E</span> choose a lane, <span class="kbd">Enter</span> end turn.
+      Same seed = same court. Wins unlock higher court ranks.</p>
+  </div>` + overlayHTML();
+}
+function renderMap(){
+  const rival = RIVALS[G.tier];
+  const nodes = G.nodes[G.tier].map((n, i) => {
+    const info = NODE_INFO[n.kind];
+    const who = n.kind === 'duel' || n.kind === 'elite' || n.kind === 'boss'
+      ? `<div class="ndesc"><b style="color:#fff3cf">${esc(rival.name)}</b><br>${esc(rival.title)}<br>
+         ❤️ ${rival.hp + (n.kind === 'elite' ? 6 : 0) + G.rank * 3} · ${rival.suits.map(s => SUITS[s].icon + ' ' + SUITS[s].name).join(' + ')}<br>
+         <i>${esc(rival.line)}</i></div>`
+      : `<div class="ndesc">${{shop:'Cards, relics and elixirs under paper lanterns. Removal and upgrades too.',
+          rest:'Warm tea, soft cushions. Heal 8, or upgrade a card forever.',
+          event:'Something odd is happening at that table. It might be profitable.'}[n.kind]}</div>`;
+    return `<div class="node" data-act="node" data-i="${i}" tabindex="0">
+      <div class="icon">${info.icon}</div><div class="nname">${info.name}</div>${who}
+      <div class="nreward">${info.reward}</div></div>`;
+  }).join('');
+  $app.innerHTML = topbar() + `
+  <div style="margin-top:16px">${ladderHTML()}
+    <div class="banner" style="margin:16px 0 4px">Table ${G.tier + 1} — choose where to sit</div>
+    <p class="center small" style="margin-bottom:18px">Your deck: ${G.deck.length} cards ·
+      ${['ember','tide','thorn','star'].map(s => `${SUITS[s].icon} ${G.deck.filter(d => CARD[d.id].suit === s).length}`).join(' · ')}
+      ${G.relics.length ? '· Relics: ' + G.relics.map(id => RELIC[id].icon + ' ' + RELIC[id].name).join(', ') : ''}</p>
+    <div class="nodes">${nodes}</div>
+    <p class="center small" style="margin-top:20px">Elite duels pay a relic. The market and alcove skip the fight —
+      but the rival at the next table will be stronger, and the Lantern King waits at table 9.</p>
+  </div>` + overlayHTML();
+}
+function creatureHTML(cr, enemy){
+  if (!cr) return `<div class="empty-slot">— empty lane —</div>`;
+  const card = CARD[cr.id];
+  const name = cr.token ? cr.tokenName : card.name + (cr.up ? ' +' : '');
+  const badges = [];
+  if (cr.poison) badges.push(`☠ ${cr.poison}/turn`);
+  if (cr.frozen) badges.push('❄ frozen');
+  if (cr.aegisUp) badges.push('🛡 Aegis');
+  return `<div class="creature ${enemy ? 'enemy' : ''} ${cr.frozen ? 'frozen' : ''}">
+    <div class="face">${cr.token ? spellArt(card, 48) : creatureArt(card, 48)}</div>
+    <div><div class="cnm">${esc(name)}</div>
+      <div class="ckw" style="color:${SUITS[card.suit].color}">${SUITS[card.suit].icon} ${SUITS[card.suit].name}${cr.kw.length ? ' · ' + cr.kw.map(k => KW_LABEL[k]).join(' · ') : ''}</div>
+      <div class="cstats"><span class="catk" title="Attack">⚔ ${cr.atk}</span>
+      <span class="chp ${cr.hp < cr.maxHp ? 'hurt' : ''}" title="Health">❤ ${cr.hp}/${cr.maxHp}</span></div>
+    </div>${badges.length ? `<div class="badge">${badges.join(' · ')}</div>` : ''}</div>`;
+}
+function heroHTML(side, name, title, hue, crown, enemy){
+  const pct = Math.max(0, Math.min(100, side.hp / side.maxHp * 100));
+  return `<div class="hero">
+    <div class="portrait">${portrait(hue, 56, crown)}</div>
+    <div><div class="hname">${esc(name)} ${side.shield ? `<span style="color:#a8ecb0">🛡 ${side.shield}</span>` : ''}</div>
+      <div class="hline">${esc(title)}</div>
+      <div class="hpbar ${enemy ? 'enemy' : ''}"><div class="fill" style="width:${pct}%"></div>
+        <div class="hptxt">❤️ ${Math.max(0, side.hp)} / ${side.maxHp}</div></div></div></div>`;
+}
+function renderDuel(){
+  const d = G.duel;
+  const selCard = d.selected >= 0 && d.me.hand[d.selected] ? CARD[d.me.hand[d.selected].id] : null;
+  const laneCls = l => (selCard || d.elixirMode) && d.phase === 'player' ? 'targetable' : '';
+  const hand = d.me.hand.map((inst, i) => {
+    const c = CARD[inst.id];
+    const cls = (d.me.mana >= c.cost && d.phase === 'player' ? 'playable' : 'unaffordable') +
+      (d.selected === i ? ' selected' : '');
+    return cardHTML(c, {cls, upgraded:inst.up, attrs:`data-act="card" data-i="${i}" title="Key ${i + 1}"`});
+  }).join('');
+  const oppHand = d.foe.hand.map(() => backHTML()).join('') ||
+    '<span class="small">rival hand empty</span>';
+  const gems = Array.from({length: Math.max(d.me.manaCap, d.me.mana)}, (_, i) =>
+    `<div class="gem ${i < d.me.mana ? '' : 'spent'}"></div>`).join('');
+  const elixirs = G.elixirs.map((id, i) => { const e = ELIXIRS.find(x => x.id === id);
+    return `<button class="ghost" data-act="elixir" data-i="${i}" ${d.phase !== 'player' ? 'disabled' : ''}
+      title="${esc(e.desc)}">${e.icon} ${esc(e.name)}</button>`; }).join('');
+  $app.innerHTML = topbar() + `
+  <div style="display:flex; align-items:flex-start; gap:18px; margin-top:2px">
+    ${heroHTML(d.foe, d.rival.name, d.rival.title, d.rival.hue, !!d.rival.boss, true)}
+    <div style="flex:1">
+      <div class="opp-hand">${oppHand}</div>
+      <div class="center small" style="margin-top:2px">rival hand · ${d.foe.hand.length} cards · deck ${d.foe.deck.length}</div>
+    </div>
+    <div class="pill">Turn <b>${d.turn}</b> · Table <b>${G.tier + 1}/9</b>${d.elite ? ' · ♛ ELITE' : ''}</div>
+  </div>
+  <div class="intent" style="margin:6px 0">👁 <b>Intent:</b> ${d.intent}</div>
+  <div class="table">
+    <div class="lanes">${[0,1,2].map(l => `<div class="lane ${laneCls(l)}" data-act="lane" data-l="${l}">
+      <span class="lane-tag">LANE ${l + 1} · RIVAL</span>${creatureHTML(d.foe.lanes[l], true)}</div>`).join('')}</div>
+    <div class="center" style="font-size:15px; letter-spacing:4px; color:#ffe9b8; margin:5px 0">— ⚔ THE VELVET TABLE ⚔ —</div>
+    <div class="lanes">${[0,1,2].map(l => `<div class="lane ${laneCls(l)}" data-act="lane" data-l="${l}">
+      <span class="lane-tag">LANE ${l + 1} · YOURS</span>${creatureHTML(d.me.lanes[l], false)}</div>`).join('')}</div>
+  </div>
+  <div style="display:flex; gap:16px; align-items:flex-end; margin-top:8px">
+    <div style="width:330px">
+      ${heroHTML(d.me, 'You — the Challenger', 'Guest of the Velvet Table', 150, false, false)}
+      <div style="display:flex; align-items:center; gap:10px; margin-top:7px">
+        <span style="font-weight:bold; color:#bfe9ff">Mana ${d.me.mana}/${d.me.manaCap}</span>
+        <div class="mana">${gems}</div></div>
+      <div class="log" style="margin-top:6px">${d.log.map(m => `<div>${esc(m)}</div>`).join('')}</div>
+    </div>
+    <div style="flex:1">
+      <div class="hand">${hand || '<span class="small">no cards in hand</span>'}</div>
+      <div class="center small">${selCard ? `Playing <b style="color:#ffd98a">${esc(selCard.name)}</b> — click a lane (or press Q / W / E)`
+        : d.elixirMode ? 'Choose a lane for the elixir' : 'Click a card, then a lane · deck ' + d.me.deck.length + ' · discard ' + d.me.discard.length}</div>
+    </div>
+    <div style="width:190px; display:flex; flex-direction:column; gap:8px">
+      ${elixirs}
+      <button class="big" data-act="endturn" ${d.phase !== 'player' ? 'disabled' : ''}>End turn ⏎</button>
+      <div class="small center">Your creatures strike<br>when you end the turn.</div>
+    </div>
+  </div>` + overlayHTML();
+}
+function renderDraft(){
+  const dr = G.draft;
+  $app.innerHTML = topbar() + `
+  <div style="margin-top:14px">${ladderHTML()}
+    <div class="banner" style="margin:18px 0 4px">🏆 Duel won! +${dr.coins} coins — draft one card</div>
+    <p class="center small" style="margin-bottom:16px">A lean deck draws its best cards more often.
+      Skipping is a real strategy — every card you add dilutes the rest.</p>
+    <div class="draftrow">${dr.cards.map(id =>
+      `<div class="draftpick">${cardHTML(CARD[id], {attrs:`data-act="draft" data-id="${id}"`})}
+       <div class="price">${CARD[id].rar.toUpperCase()} · ${SUITS[CARD[id].suit].icon} ${SUITS[CARD[id].suit].name}</div></div>`).join('')}
+    </div>
+    ${dr.relic ? `<div class="center" style="margin-top:18px">
+      <div class="banner" style="font-size:21px">♛ Elite spoils — take the relic</div>
+      <div class="relicrow" style="margin-top:10px"><div class="relic pick" data-act="draftrelic">
+        <span class="ricon">${RELIC[dr.relic].icon}</span> <span class="rname">${RELIC[dr.relic].name}</span>
+        <div class="rdesc">${RELIC[dr.relic].desc}</div></div></div></div>` : ''}
+    <div class="center" style="margin-top:20px">
+      <button class="ghost big" data-act="skipdraft">Skip — stay lean →</button></div>
+  </div>` + overlayHTML();
+}
+function genShop(){
+  const cards = [];
+  while (cards.length < 3){ const c = pick(CARDS); if (!cards.includes(c.id)) cards.push(c.id); }
+  const relicPool = RELICS.filter(r => !G.relics.includes(r.id));
+  G.shop = { cards, relic: relicPool.length ? pick(relicPool).id : null,
+    elixir: pick(ELIXIRS).id, removed:false, upgraded:false, healed:false };
+  cards.forEach(seeCard);
+}
+const PRICE = {common:35, uncommon:55, rare:85, epic:130};
+function renderShop(){
+  const s = G.shop;
+  $app.innerHTML = topbar() + `
+  <div style="margin-top:12px">${ladderHTML()}
+    <div class="banner" style="margin:14px 0 2px">🛒 The Lantern Market</div>
+    <p class="center small" style="margin-bottom:12px">“No refunds, darling. The lanterns insist.” · You have 🪙 ${G.coins}</p>
+    <div class="draftrow">${s.cards.map((id, i) => id
+      ? `<div class="draftpick">${cardHTML(CARD[id], {attrs:`data-act="buycard" data-i="${i}"`})}
+         <div class="price">🪙 ${PRICE[CARD[id].rar]}</div></div>`
+      : `<div class="draftpick"><div class="card back"><div class="lantern">✓</div></div><div class="price">sold</div></div>`).join('')}
+    </div>
+    <div class="relicrow" style="margin-top:16px">
+      ${s.relic ? `<div class="relic pick" data-act="buyrelic"><span class="ricon">${RELIC[s.relic].icon}</span>
+        <span class="rname">${RELIC[s.relic].name}</span><div class="rdesc">${RELIC[s.relic].desc}</div>
+        <div class="price">🪙 110</div></div>` : ''}
+      ${s.elixir ? `<div class="relic pick" data-act="buyelixir"><span class="ricon">${ELIXIRS.find(e => e.id === s.elixir).icon}</span>
+        <span class="rname">${ELIXIRS.find(e => e.id === s.elixir).name}</span>
+        <div class="rdesc">${ELIXIRS.find(e => e.id === s.elixir).desc}</div><div class="price">🪙 40</div></div>` : ''}
+      <div class="relic ${s.removed ? '' : 'pick'}" data-act="removecard"><span class="ricon">✂️</span>
+        <span class="rname">Card Removal</span><div class="rdesc">Remove your weakest card from the deck, forever.</div>
+        <div class="price">${s.removed ? 'done' : '🪙 50'}</div></div>
+      <div class="relic ${s.upgraded ? '' : 'pick'}" data-act="upgradecard"><span class="ricon">⬆️</span>
+        <span class="rname">Gild a Card</span><div class="rdesc">Upgrade a random creature: +1 attack, +2 health.</div>
+        <div class="price">${s.upgraded ? 'done' : '🪙 60'}</div></div>
+      <div class="relic ${s.healed ? '' : 'pick'}" data-act="healshop"><span class="ricon">🍵</span>
+        <span class="rname">Lantern Tea</span><div class="rdesc">Heal 10 health, right here at the stall.</div>
+        <div class="price">${s.healed ? 'done' : '🪙 45'}</div></div>
+    </div>
+    <div class="center" style="margin-top:18px"><button class="big" data-act="leaveshop">Leave the market →</button></div>
+  </div>` + overlayHTML();
+}
+function renderRest(){
+  $app.innerHTML = topbar() + `
+  <div style="margin-top:16px">${ladderHTML()}
+    <div class="banner" style="margin:22px 0 6px">🛋️ The Velvet Alcove</div>
+    <p class="center" style="font-size:17px; color:#efe6ff; max-width:760px; margin:0 auto 22px; line-height:1.55">
+      Cushions, candlelight, and tea that tastes faintly of stars. You are at
+      <b style="color:#ffd98a">❤️ ${G.hp}/${G.maxHp}</b>. Rest, or sharpen the deck?</p>
+    <div class="nodes">
+      <div class="node" data-act="restheal"><div class="icon">🍵</div><div class="nname">Rest</div>
+        <div class="ndesc">Heal 8 health. The cushions remember every champion.</div>
+        <div class="nreward">❤️ +8</div></div>
+      <div class="node" data-act="restupgrade"><div class="icon">⬆️</div><div class="nname">Sharpen</div>
+        <div class="ndesc">Upgrade a random creature in your deck: +1 attack, +2 health, forever.</div>
+        <div class="nreward">🃏 +1/+2</div></div>
+      <div class="node" data-act="restcoins"><div class="icon">🪙</div><div class="nname">Busk</div>
+        <div class="ndesc">Play the alcove piano for the court. They tip generously.</div>
+        <div class="nreward">🪙 +40</div></div>
+    </div>
+  </div>` + overlayHTML();
+}
+function renderEvent(){
+  const ev = G.event;
+  $app.innerHTML = topbar() + `
+  <div style="margin-top:16px">${ladderHTML()}
+    <div class="panel" style="width:820px; margin:26px auto; padding:30px 38px; text-align:center">
+      <div style="font-size:64px">${ev.icon}</div>
+      <div class="banner" style="margin:8px 0">${esc(ev.name)}</div>
+      <p style="font-size:18px; line-height:1.6; color:#efe6ff; margin-bottom:22px">${esc(ev.text)}</p>
+      <div style="display:flex; flex-direction:column; gap:12px; align-items:center">
+        ${ev.choices.map((c, i) => `<button class="big ghost" style="min-width:520px" data-act="event" data-i="${i}">${esc(c.label)}</button>`).join('')}
+      </div>
+    </div>
+  </div>` + overlayHTML();
+}
+function endScreen(won){
+  const s = G.stats;
+  const deckChips = G.deck.map(d => `<span class="deckchip">${SUITS[CARD[d.id].suit].icon} ${esc(CARD[d.id].name)}${d.up ? ' +' : ''}</span>`).join('');
+  $app.innerHTML = topbar() + `
+  <div style="margin-top:8px; text-align:center">
+    <div style="font-size:84px; line-height:1.1">${won ? '👑' : '🕯️'}</div>
+    <h1 class="title" style="font-size:58px">${won ? 'THE COURT IS YOURS' : 'DEALT OUT'}</h1>
+    <div class="subtitle">${won ? 'THE LANTERN KING BOWS — CHAMPION OF THE VELVET TABLE'
+      : `THE COURT KEEPS ITS LANTERNS — YOU FELL AT TABLE ${G.tier + 1} OF 9`}</div>
+    <p style="font-size:17.5px; color:#efe6ff; max-width:820px; margin:14px auto; line-height:1.55">
+      ${won ? 'Nine tables, nine rivals, one deck of your own making. The lanterns are lit in your honour tonight — and a higher court rank is now open to you.'
+            : `${esc(RIVALS[G.tier].name)} collects your cards with a courteous nod. The court remembers a brave challenger: draft leaner, read the intent, and sit again.`}</p>
+    <div class="statgrid" style="max-width:920px; margin:16px auto">
+      <div class="statbox"><div class="v">${s.duels}</div><div class="k">Duels won</div></div>
+      <div class="statbox"><div class="v">${s.cardsPlayed}</div><div class="k">Cards played</div></div>
+      <div class="statbox"><div class="v">${s.dmgDealt}</div><div class="k">Damage dealt</div></div>
+      <div class="statbox"><div class="v">${G.deck.length}</div><div class="k">Final deck</div></div>
+      <div class="statbox"><div class="v">${G.relics.length}</div><div class="k">Relics held</div></div>
+      <div class="statbox"><div class="v">${s.turns}</div><div class="k">Turns taken</div></div>
+      <div class="statbox"><div class="v">${s.coinsEarned}</div><div class="k">Coins earned</div></div>
+      <div class="statbox"><div class="v">${meta.wins}</div><div class="k">Court crowns</div></div>
+    </div>
+    <div class="decklist" style="max-width:980px; margin:0 auto 18px">${deckChips}</div>
+    <button class="big" data-act="again">🏮 &nbsp;Sit at the first table again</button>
+  </div>` + overlayHTML();
+}
+function overlayHTML(){
+  if (!overlay) return '';
+  let body = '';
+  if (overlay === 'help') body = `<h2>🏮 How to play Lantern Court</h2>
+    <p>Climb <b>9 tables</b>. At each, choose a duel, an elite, the market, the alcove, or a strange event.
+    Beat the <b>Lantern King</b> at table 9 to take the court. Your health carries between duels — spend it wisely.</p>
+    <ul>
+      <li><b>Duels</b> are fought over <b>3 lanes</b>. Play creatures into lanes; when you end your turn they strike
+        the creature opposite them, or the rival hero if that lane is empty. Then the rival plays — their
+        <b>intent is written above the table</b> before you commit.</li>
+      <li><b>Mana</b> grows each turn (2 → 7). Costs are the blue gems. You draw <b>2 cards</b> a turn (rivals draw 1); hand cap 8, drawing past it burns cards.</li>
+      <li><b>Suits &amp; Resonance:</b> the 2nd card of a suit you play in a turn triggers its Resonance —
+        ◆ Ember deals 1, ● Tide heals 2, ▲ Thorn grants 2 Shield, ★ Star draws then discards.</li>
+      <li><b>Keywords:</b> Swift strikes at once · Splash singes neighbouring lanes · Aegis shrugs off one blow ·
+        Bulwark takes 1 less damage · Venom poisons 2/turn · Siphon heals you · Mend heals on play · Rally buffs allies.</li>
+      <li><b>Deckbuilding:</b> draft 1 of 3 after duels (or skip — lean decks draw better), buy/remove/upgrade at the
+        market, win relics from elites, and keep elixirs for the turn that matters.</li>
+      <li><b>Controls:</b> click a card then a lane, or <span class="kbd">1</span>–<span class="kbd">8</span> +
+        <span class="kbd">Q</span><span class="kbd">W</span><span class="kbd">E</span>, <span class="kbd">Enter</span> ends the turn,
+        <span class="kbd">Esc</span> closes panels.</li>
+    </ul>`;
+  else if (overlay === 'journal') body = `<h2>📖 Court Journal — ${meta.seen.length}/40 cards seen</h2>
+    <p>Runs ${meta.runs} · Crowns ${meta.wins} · Duels won ${meta.duelsWon} · Best table ${meta.bestTier}/9 · Court rank ${meta.rank}</p>
+    <div class="decklist" style="justify-content:flex-start; margin-top:14px">
+      ${CARDS.map(c => meta.seen.includes(c.id)
+        ? `<span class="deckchip">${SUITS[c.suit].icon} ${esc(c.name)} · ${c.cost}💎</span>`
+        : `<span class="deckchip" style="opacity:.45">? ? ?</span>`).join('')}</div>`;
+  else if (overlay === 'deck' && G) body = `<h2>🃏 Your deck — ${G.deck.length} cards</h2>
+    <p>${['ember','tide','thorn','star'].map(s => `${SUITS[s].icon} ${SUITS[s].name} ${G.deck.filter(d => CARD[d.id].suit === s).length}`).join(' · ')}
+    · curve ${[0,1,2,3,4,5,6,7].map(c => `${c}💎:${G.deck.filter(d => CARD[d.id].cost === c).length}`).join(' ')}</p>
+    <div class="decklist" style="justify-content:flex-start; margin-top:14px">
+      ${G.deck.slice().sort((a, b) => CARD[a.id].cost - CARD[b.id].cost)
+        .map(d => `<span class="deckchip">${CARD[d.id].cost}💎 ${SUITS[CARD[d.id].suit].icon} ${esc(CARD[d.id].name)}${d.up ? ' +' : ''}</span>`).join('')}</div>
+    ${G.relics.length ? `<p style="margin-top:14px">Relics: ${G.relics.map(id => RELIC[id].icon + ' ' + RELIC[id].name).join(' · ')}</p>` : ''}`;
+  return `<div class="overlay" data-act="closeoverlay"><div class="panel modal">${body}
+    <div class="center" style="margin-top:18px"><button class="big" data-act="closeoverlay">Close</button></div></div></div>`;
+}
+function render(){
+  if (!G) return renderTitle();
+  ({map:renderMap, duel:renderDuel, draft:renderDraft, shop:renderShop,
+    rest:renderRest, event:renderEvent, win:() => endScreen(true), loss:() => endScreen(false)})[G.screen]();
+}
+/* ---------------- actions ---------------- */
+function upgradeRandom(){
+  const pool = G.deck.filter(d => CARD[d.id].type === 'creature' && !d.up);
+  if (!pool.length) return null;
+  const d = pick(pool); d.up = true; return CARD[d.id].name;
+}
+function removeWeakest(){
+  let worst = -1, worstScore = 1e9;
+  G.deck.forEach((d, i) => { const c = CARD[d.id];
+    const score = c.cost * 2 + (c.atk || 0) + (c.hp || 0) + (d.up ? 5 : 0);
+    if (score < worstScore){ worstScore = score; worst = i; } });
+  if (worst < 0) return null;
+  return CARD[G.deck.splice(worst, 1)[0].id].name;
+}
+function spend(n){ if (G.coins < n){ toast('Not enough coins'); return false; } G.coins -= n; sfx.coin(); return true; }
+function eventFx(fx){
+  if (fx === 'upgrade'){ const n = upgradeRandom(); toast(n ? `⬆️ ${n} upgraded!` : 'Nothing to upgrade'); }
+  else if (fx === 'heal20'){ if (spend(20)) healHeroRun(6); }
+  else if (fx === 'dupe'){ const d = pick(G.deck); G.deck.push({id:d.id, up:d.up}); seeCard(d.id);
+    toast(`🪞 Duplicated ${CARD[d.id].name}`); }
+  else if (fx === 'shatter'){ G.hp -= 3; gainCoins(45); toast('🪞 +45 coins, −3 health'); }
+  else if (fx === 'relic30'){ if (spend(30)){ const pool = RELICS.filter(r => !G.relics.includes(r.id));
+      if (pool.length){ const r = pick(pool); G.relics.push(r.id); if (r.id === 'oak-heart'){ G.maxHp += 8; healHeroRun(8); }
+        toast(`${r.icon} ${r.name}!`); } } }
+  else if (fx === 'rare5'){ G.hp -= 4; const c = pick(CARDS.filter(x => x.rar === 'rare' || x.rar === 'epic'));
+    G.deck.push({id:c.id, up:false}); seeCard(c.id); toast(`🦉 ${c.name} joins your deck (−4 health)`); }
+  else if (fx === 'gamble'){ if (rng() < 0.7){ const c = pick(CARDS.filter(x => x.rar === 'epic'));
+      G.deck.push({id:c.id, up:false}); seeCard(c.id); toast(`🎭 ${c.name}! The mask smiles.`); }
+    else { G.hp -= 4; toast('🎭 A blank card. −4 health.'); } }
+  else if (fx === 'tip'){ if (spend(15)) healHeroRun(5); }
+  if (G.hp <= 0){ G.screen = 'loss'; sfx.lose(); render(); return; }
+  afterNode();
+}
+const ACTIONS = {
+  mute(){ muted = !muted; render(); },
+  help(){ overlay = 'help'; render(); },
+  journal(){ overlay = 'journal'; render(); },
+  deck(){ overlay = 'deck'; render(); },
+  closeoverlay(){ overlay = null; render(); },
+  start(){
+    const seedEl = document.getElementById('seedInput');
+    const rankEl = document.getElementById('rankInput');
+    const seed = Math.abs(parseInt(seedEl && seedEl.value, 10) || 1234);
+    newRun(seed, rankEl ? parseInt(rankEl.value, 10) : 0);
+    render();
+  },
+  again(){ G = null; render(); },
+  node(el){
+    const kind = G.nodes[G.tier][+el.dataset.i].kind;
+    if (kind === 'duel' || kind === 'elite' || kind === 'boss') startDuel(kind);
+    else if (kind === 'shop'){ genShop(); G.screen = 'shop'; render(); }
+    else if (kind === 'rest'){ G.screen = 'rest'; render(); }
+    else if (kind === 'event'){ G.event = pick(EVENTS); G.screen = 'event'; render(); }
+  },
+  card(el){
+    const d = G.duel, i = +el.dataset.i, inst = d.me.hand[i];
+    if (!inst || d.phase !== 'player') return;
+    if (d.me.mana < CARD[inst.id].cost){ toast('Not enough mana'); return; }
+    d.selected = d.selected === i ? -1 : i; d.elixirMode = null; render();
+  },
+  lane(el){
+    const d = G.duel, lane = +el.dataset.l;
+    if (!d || d.phase !== 'player') return;
+    if (d.elixirMode != null){
+      const id = G.elixirs[d.elixirMode], e = ELIXIRS.find(x => x.id === id);
+      G.elixirs.splice(d.elixirMode, 1); d.elixirMode = null;
+      dlog(`You drink the ${e.name}.`);
+      applyOps(e.ops, {me:d.me, foe:d.foe, lane, byPlayer:true});
+      if (!checkDuelEnd()) render();
+      return;
+    }
+    if (d.selected >= 0) playCard(d.selected, lane);
+  },
+  elixir(el){ const d = G.duel; d.elixirMode = +el.dataset.i; d.selected = -1; render(); },
+  endturn(){ endPlayerTurn(); },
+  draft(el){ const id = el.dataset.id; G.deck.push({id, up:false}); seeCard(id);
+    toast(`🃏 ${CARD[id].name} joins your deck`);
+    if (!G.draft.relic) afterNode(); else { G.draft.cards = []; render(); } },
+  skipdraft(){ if (!G.draft.relic) afterNode(); else { G.draft.cards = []; render(); } },
+  draftrelic(){ const id = G.draft.relic; G.relics.push(id);
+    if (id === 'oak-heart'){ G.maxHp += 8; healHeroRun(8); }
+    toast(`${RELIC[id].icon} ${RELIC[id].name}!`); afterNode(); },
+  buycard(el){ const i = +el.dataset.i, id = G.shop.cards[i]; if (!id) return;
+    if (spend(PRICE[CARD[id].rar])){ G.deck.push({id, up:false}); seeCard(id);
+      G.shop.cards[i] = null; toast(`🃏 ${CARD[id].name} bought`); render(); } },
+  buyrelic(){ if (spend(110)){ const id = G.shop.relic; G.relics.push(id);
+    if (id === 'oak-heart'){ G.maxHp += 8; healHeroRun(8); }
+    G.shop.relic = null; toast(`${RELIC[id].icon} ${RELIC[id].name}!`); render(); } },
+  buyelixir(){ if (spend(40)){ G.elixirs.push(G.shop.elixir); G.shop.elixir = null; render(); } },
+  removecard(){ if (!G.shop.removed && spend(50)){ const n = removeWeakest();
+    G.shop.removed = true; toast(`✂️ Removed ${n}`); render(); } },
+  upgradecard(){ if (!G.shop.upgraded && spend(60)){ const n = upgradeRandom();
+    G.shop.upgraded = true; toast(n ? `⬆️ ${n} upgraded` : 'Nothing to upgrade'); render(); } },
+  healshop(){ if (!G.shop.healed && spend(45)){ healHeroRun(10); G.shop.healed = true; render(); } },
+  leaveshop(){ afterNode(); },
+  restheal(){ healHeroRun(8); toast('🍵 +8 health'); afterNode(); },
+  restupgrade(){ const n = upgradeRandom(); toast(n ? `⬆️ ${n} upgraded` : 'Nothing to upgrade'); afterNode(); },
+  restcoins(){ gainCoins(40); sfx.coin(); toast('🪙 +40 coins'); afterNode(); },
+  event(el){ eventFx(G.event.choices[+el.dataset.i].fx); },
+};
+$app.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]');
+  if (!el) return;
+  if (el.dataset.act === 'closeoverlay' && e.target.closest('.modal') &&
+      !e.target.closest('button')) return;
+  const fn = ACTIONS[el.dataset.act];
+  if (fn) fn(el, e);
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape'){ overlay = null; render(); return; }
+  if (!G || G.screen !== 'duel') return;
+  const d = G.duel;
+  if (e.key >= '1' && e.key <= '8'){
+    const i = +e.key - 1;
+    if (d.me.hand[i] && d.phase === 'player'){
+      if (d.me.mana >= CARD[d.me.hand[i].id].cost){ d.selected = i; d.elixirMode = null; render(); }
+      else toast('Not enough mana');
+    }
+  }
+  const lanes = {q:0, w:1, e:2};
+  if (e.key.toLowerCase() in lanes && d.phase === 'player'){
+    const lane = lanes[e.key.toLowerCase()];
+    if (d.selected >= 0) playCard(d.selected, lane);
+    else if (d.elixirMode != null) ACTIONS.lane({dataset:{l:String(lane)}});
+  }
+  if (e.key === 'Enter') endPlayerTurn();
+});
+
+/* ---------------- screenshot staging & autotest ----------------
+   ?shot=title|duel|draft|win|loss|shop|map&seed=N builds a rich,
+   deterministic state through the real engine for screenshots.
+   ?autotest=1 plays a full greedy run and writes the result to
+   document.title + a #autotest div for headless verification.   */
+function stageDuel(){
+  newRun(7, 0);
+  G.tier = 4; G.hp = 23; G.coins = 118;
+  G.deck = ['kiln-brute','wave-dancer','rose-assassin','oracle-owl','ember-duelist','mist-serpent',
+    'meteor-toast','healing-rain','overgrow','star-chart','grove-warden','comet-fox','wildfire','reef-knight']
+    .map(id => ({id, up:id === 'kiln-brute'}));
+  G.relics = ['brass-lantern','star-compass','velvet-purse'];
+  G.elixirs = ['elixir-fire','elixir-life'];
+  startDuel('elite');
+  const d = G.duel;
+  d.turn = 5; d.me.manaCap = 6; d.me.mana = 4; d.me.shield = 4; d.me.hp = 23;
+  d.foe.hp = 21;
+  const put = (side, lane, id, hp, extra) => { const cr = makeCreature({uid:uidSeq++, id, up:false}, side === d.me ? 'me' : 'foe');
+    if (hp != null) cr.hp = hp; Object.assign(cr, extra || {}); side.lanes[lane] = cr; };
+  put(d.me, 0, 'kiln-brute', 3); put(d.me, 1, 'wave-dancer', 4); put(d.me, 2, 'grove-warden', 5);
+  put(d.foe, 0, 'harbor-golem', 6, {poison:2}); put(d.foe, 1, 'mist-serpent', 2, {frozen:true}); put(d.foe, 2, 'thornback-boar', 4);
+  d.me.hand = ['rose-assassin','meteor-toast','overgrow','comet-fox','star-chart','healing-rain']
+    .map(id => ({uid:uidSeq++, id, up:false}));
+  d.foe.hand = d.foe.hand.slice(0, 4);
+  d.suitsPlayed = {thorn:1};
+  d.log = ['◆ Ember Resonance — 1 damage!', 'Wave Dancer strikes Captain Undertow for 4!',
+    '☠ Harbor Golem is poisoned (2/turn).', 'You play Grove Warden in lane 3.'];
+  planIntent();
+  render();
+}
+function stageShot(name){
+  const seed = parseInt(qs.get('seed') || '7', 10);
+  if (name === 'title'){ G = null; render(); return; }
+  if (name === 'duel'){ stageDuel(); return; }
+  if (name === 'map'){ newRun(seed, 0); G.tier = 3; G.hp = 24; G.coins = 96;
+    G.relics = ['brass-lantern','iron-teacup']; render(); return; }
+  if (name === 'draft'){ stageDuel(); const d = G.duel; d.foe.hp = 0; d.over = false;
+    G.draft = {cards:['lantern-wyrm','astral-sphinx','thorn-volley'], coins:71, elite:true, relic:'moon-dial'};
+    G.draft.cards.forEach(seeCard); G.screen = 'draft'; render(); return; }
+  if (name === 'shop'){ newRun(seed, 0); G.tier = 5; G.hp = 21; G.coins = 164;
+    genShop(); G.shop.cards = ['phoenix-page','deep-leviathan','gravity-well'];
+    G.shop.relic = 'phoenix-feather'; G.screen = 'shop'; render(); return; }
+  if (name === 'win' || name === 'loss'){
+    newRun(seed, 0); G.tier = name === 'win' ? 8 : 6; G.hp = name === 'win' ? 14 : 0;
+    G.deck = STARTER.concat(['lantern-wyrm','wave-dancer','rose-assassin','supernova','elder-treant'])
+      .map(id => ({id, up:id === 'lantern-wyrm'}));
+    G.relics = ['brass-lantern','moon-dial','phoenix-feather','velvet-purse'];
+    G.stats = {duels: name === 'win' ? 7 : 5, cardsPlayed:63, dmgDealt:148, coinsEarned:412, turns:41};
+    G.screen = name; render(); return;
+  }
+  G = null; render();
+}
+function autotest(){
+  // Greedy bot: play affordable cards into sensible lanes, end turn,
+  // take drafts/shops/rest/event first options, until win or loss.
+  const errors = [];
+  window.addEventListener('error', e => errors.push(String(e.message)));
+  newRun(parseInt(qs.get('seed') || '42', 10), 0);
+  let steps = 0;
+  const tick = () => {
+    steps++;
+    if (steps > 4000 || !G || G.screen === 'win' || G.screen === 'loss'){
+      const result = {screen: G && G.screen, tier: G && G.tier, hp: G && G.hp,
+        duels: G && G.stats.duels, cardsPlayed: G && G.stats.cardsPlayed, steps, errors};
+      document.title = 'AUTOTEST ' + JSON.stringify(result);
+      const div = document.createElement('div'); div.id = 'autotest';
+      div.textContent = JSON.stringify(result); document.body.appendChild(div);
+      return;
+    }
+    try {
+      if (G.screen === 'map'){
+        const kinds = G.nodes[G.tier].map(n => n.kind);
+        const want = G.hp < 14 ? ['rest','shop','duel','elite','boss','event']
+          : G.coins >= 90 ? ['shop','duel','elite','boss','rest','event']
+          : ['duel','elite','boss','rest','shop','event'];
+        const pref = want.find(k => kinds.includes(k));
+        ACTIONS.node({dataset:{i:String(kinds.indexOf(pref))}});
+      } else if (G.screen === 'duel'){
+        const d = G.duel;
+        if (d.phase === 'player'){
+          let played = true, guard = 0;
+          while (played && guard++ < 10 && G.screen === 'duel' && !d.over){
+            played = false;
+            const order = d.me.hand.map((inst, i) => ({inst, i, c:CARD[inst.id]}))
+              .filter(x => x.c.cost <= d.me.mana)
+              .sort((a, b) => (b.c.type === 'creature') - (a.c.type === 'creature') || b.c.cost - a.c.cost);
+            for (const {i, c} of order){
+              if (c.id === 'healing-rain' && d.me.hp > 18) continue;
+              let lane = null;
+              if (c.type === 'creature'){
+                const empty = [0,1,2].filter(l => !d.me.lanes[l]);
+                if (!empty.length) continue;
+                // kill a blocker > block the biggest attacker > race face
+                lane = empty.find(l => d.foe.lanes[l] && c.atk >= d.foe.lanes[l].hp)
+                  ?? empty.slice().sort((a, b) =>
+                       (d.foe.lanes[b] ? d.foe.lanes[b].atk : 0) - (d.foe.lanes[a] ? d.foe.lanes[a].atk : 0))[0];
+              } else if (c.ops && c.ops.some(o => o[0] === 'dmgLane' || o[0] === 'poisonLane' || o[0] === 'freezeLane')){
+                const dmg = (c.ops.find(o => o[0] === 'dmgLane') || [0, 0])[1];
+                const targets = [0,1,2].filter(l => d.foe.lanes[l])
+                  .sort((a, b) => d.foe.lanes[b].atk - d.foe.lanes[a].atk);
+                lane = targets.find(l => d.foe.lanes[l].hp <= dmg) ?? targets[0] ?? 0;
+                if (!targets.length && d.foe.hp > 8 && dmg <= 2) continue; // hold small removal
+              } else if (c.ops && c.ops.some(o => o[0] === 'buffLane')){
+                lane = [0,1,2].find(l => d.me.lanes[l]);
+                if (lane == null) continue;
+              } else lane = 0;
+              if (playCard(i, lane)){ played = true; break; }
+            }
+          }
+          if (G.screen === 'duel' && !d.over) endPlayerTurn();
+        }
+      } else if (G.screen === 'draft'){
+        if (G.draft.cards.length){ const best = G.draft.cards.slice()
+            .sort((a, b) => CARD[b].cost - CARD[a].cost)[0];
+          ACTIONS.draft({dataset:{id:best}}); }
+        else if (G.draft.relic) ACTIONS.draftrelic();
+        else afterNode();
+      } else if (G.screen === 'shop'){ if (G.hp < 16 && G.coins >= 45) ACTIONS.healshop();
+        const afford = G.shop.cards.findIndex(id => id && G.coins >= PRICE[CARD[id].rar]);
+        if (afford >= 0) ACTIONS.buycard({dataset:{i:String(afford)}});
+        ACTIONS.leaveshop(); }
+      else if (G.screen === 'rest') ACTIONS.restheal();
+      else if (G.screen === 'event') ACTIONS.event({dataset:{i:'0'}});
+    } catch (err){ errors.push(String(err && err.stack || err)); }
+    setTimeout(tick, 0);
+  };
+  tick();
+}
+window.__lanternCourt = {get G(){ return G; }, CARDS, startDuel, playCard, endPlayerTurn, newRun};
+if (qs.has('autotest')) autotest();
+else if (qs.has('shot')) stageShot(qs.get('shot'));
+else render();
+</script>
+</body>
+</html>
